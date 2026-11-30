@@ -1,0 +1,2147 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JS powtórka">
+<title>JS: regex, tablice, funkcje, Math</title>
+<style>
+:root{
+  --bg:#F2F2F7; --surface:#FFFFFF; --fill:rgba(118,118,128,.12); --code:#F2F2F7; --seg-sel:#FFFFFF;
+  --label:#1C1C1E; --label2:#6C6C70; --sep:rgba(60,60,67,.22);
+  --accent:#4F4CC9; --accent-fill:#5856D6; --accent-tint:rgba(88,86,214,.12);
+  --ok:#1E7B34; --ok-tint:rgba(52,199,89,.16); --bad:#C4001A; --bad-tint:rgba(255,59,48,.12);
+  --warn-tint:rgba(255,159,10,.18);
+  --c1:#0066CC; --c2:#B35200; --c3:#1E7B34; --c4:#AF2BBF;
+  --mk0:rgba(255,204,0,.5); --mk1:rgba(52,170,220,.35);
+  --k:#9B2393; --s:#C41A16; --n:#1C00CF; --c:#5D6C79; --f:#326D74; --r:#A6520A;
+  --glass:rgba(249,249,251,.74); --glass-edge:rgba(0,0,0,.08); --shadow:0 8px 30px rgba(0,0,0,.12);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --surface:#1C1C1E; --fill:rgba(118,118,128,.24); --code:#2C2C2E; --seg-sel:#636366;
+    --label:#F5F5F7; --label2:#AEAEB2; --sep:rgba(84,84,88,.65);
+    --accent:#9D9BFF; --accent-fill:#5E5CE6; --accent-tint:rgba(94,92,230,.28);
+    --ok:#30D158; --ok-tint:rgba(48,209,88,.18); --bad:#FF6961; --bad-tint:rgba(255,69,58,.2);
+    --warn-tint:rgba(255,159,10,.2);
+    --c1:#409CFF; --c2:#FFA733; --c3:#30D158; --c4:#DA8FFF;
+    --mk0:rgba(255,214,10,.38); --mk1:rgba(100,210,255,.32);
+    --k:#FF7AB2; --s:#FF8170; --n:#D9C97C; --c:#8E9AA6; --f:#78C2B3; --r:#FFA14F;
+    --glass:rgba(30,30,32,.72); --glass-edge:rgba(255,255,255,.1); --shadow:0 8px 30px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#1C1C1E; --fill:rgba(118,118,128,.24); --code:#2C2C2E; --seg-sel:#636366;
+  --label:#F5F5F7; --label2:#AEAEB2; --sep:rgba(84,84,88,.65);
+  --accent:#9D9BFF; --accent-fill:#5E5CE6; --accent-tint:rgba(94,92,230,.28);
+  --ok:#30D158; --ok-tint:rgba(48,209,88,.18); --bad:#FF6961; --bad-tint:rgba(255,69,58,.2);
+  --warn-tint:rgba(255,159,10,.2);
+  --c1:#409CFF; --c2:#FFA733; --c3:#30D158; --c4:#DA8FFF;
+  --mk0:rgba(255,214,10,.38); --mk1:rgba(100,210,255,.32);
+  --k:#FF7AB2; --s:#FF8170; --n:#D9C97C; --c:#8E9AA6; --f:#78C2B3; --r:#FFA14F;
+  --glass:rgba(30,30,32,.72); --glass-edge:rgba(255,255,255,.1); --shadow:0 8px 30px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:1.0625rem;line-height:1.47;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top)}
+main{max-width:820px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,h3{margin:0;line-height:1.2}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:1.25em}
+li{margin:0 0 4px}
+code{font-family:var(--mono);font-size:.86em;background:var(--fill);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+.muted{color:var(--label2)}
+.foot{font-size:.8125rem;color:var(--label2)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Large title */
+.lt{padding:22px 0 16px}
+.lt h1{font-size:2.125rem;font-weight:700}
+.lt p{margin:6px 0 0;color:var(--label2)}
+.eyebrow{font-size:.8125rem;font-weight:600;color:var(--label2);margin:0 0 4px}
+.h3{font-size:1.0625rem;font-weight:600;margin:0 0 8px}
+.card{background:var(--surface);border-radius:14px;padding:16px;margin:0 0 12px}
+
+/* Tab bar -> sidebar */
+.tabbar{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:32px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--shadow),inset 0 0 0 .5px var(--glass-edge)}
+.tabbar .brand{display:none}
+.tabbar button{appearance:none;border:0;background:none;color:var(--label2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 5px;border-radius:26px;font:600 .6875rem/1.1 var(--font);cursor:pointer;min-height:50px}
+.tabbar svg{width:24px;height:24px;fill:currentColor;flex:none}
+.tabbar button[aria-current="page"]{color:var(--accent);background:var(--fill)}
+@media (prefers-reduced-transparency: reduce){.tabbar{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (min-width:900px){
+  body{padding-left:260px}
+  main{padding-bottom:56px}
+  .tabbar{left:0;top:0;bottom:0;right:auto;width:260px;max-width:none;margin:0;border-radius:0;display:flex;flex-direction:column;gap:2px;padding:calc(28px + env(safe-area-inset-top)) 12px 24px;box-shadow:none;border-right:.5px solid var(--sep)}
+  .tabbar .brand{display:block;padding:0 12px 16px}
+  .tabbar .brand b{display:block;font-size:1.25rem}
+  .tabbar .brand span{font-size:.8125rem;color:var(--label2)}
+  .tabbar button{flex-direction:row;justify-content:flex-start;gap:12px;padding:9px 12px;border-radius:10px;font:500 1rem/1.2 var(--font);min-height:42px;color:var(--label)}
+  .tabbar button svg{color:var(--accent);width:22px;height:22px}
+  .tabbar button[aria-current="page"]{background:var(--accent-tint);color:var(--accent)}
+  .tabbar button:not([aria-current="page"]):hover{background:var(--fill)}
+}
+
+/* Buttons & controls */
+.btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font:600 1.0625rem/1.2 var(--font);background:var(--accent-fill);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.tint{background:var(--accent-tint);color:var(--accent)}
+.btn.gray{background:var(--fill);color:var(--label)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.9375rem;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:not(:disabled):active{opacity:.7}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.btn-row .btn{flex:1 1 0}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:0 0 16px}
+.seg button{flex:1 1 0;min-width:0;border:0;background:none;color:var(--label);font:500 .875rem/1.2 var(--font);padding:8px 4px;border-radius:8px;min-height:36px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-pressed="true"]{background:var(--seg-sel);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.fld{display:block;font-size:.8125rem;font-weight:600;color:var(--label2);margin:0 0 6px}
+input.in{width:100%;min-height:44px;border:1px solid var(--sep);border-radius:10px;background:var(--surface);color:var(--label);font:16px/1.3 var(--mono);padding:8px 12px}
+input.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+
+/* Lists */
+.list-h{font-size:.8125rem;color:var(--label2);margin:24px 16px 6px;text-transform:uppercase;letter-spacing:.02em}
+.list{background:var(--surface);border-radius:14px;overflow:hidden;margin:0 0 12px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--sep)}
+.row:active{background:var(--fill)}
+@media (hover:hover){.row:hover{background:var(--fill)}}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:400}
+.row .t span{display:block;font-size:.8125rem;color:var(--label2);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .chev{color:var(--label2);font-size:1.25rem;line-height:1}
+.st{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--sep);display:grid;place-items:center;font-size:.75rem;font-weight:700;color:var(--label2)}
+.st.done{background:var(--ok);border-color:var(--ok);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .st.done{color:#000}}
+.pbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent-fill);border-radius:3px;transition:width .3s}
+
+/* Disclosure topics */
+details.topic{background:var(--surface);border-radius:14px;margin:0 0 10px;overflow:hidden}
+details.topic>summary{list-style:none;cursor:pointer;padding:14px 48px 14px 16px;position:relative;min-height:54px}
+summary::-webkit-details-marker{display:none}
+details.topic>summary b{display:block;font-weight:600}
+details.topic>summary span{display:block;font-size:.875rem;color:var(--label2)}
+details.topic>summary::after,details.plain>summary::after{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;border-right:2px solid var(--label2);border-bottom:2px solid var(--label2);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details[open].topic>summary::after,details[open].plain>summary::after{transform:translateY(-25%) rotate(-135deg)}
+details.topic .body{padding:2px 16px 16px}
+details.plain{background:var(--surface);border-radius:14px;margin:0 0 12px}
+details.plain>summary{list-style:none;cursor:pointer;padding:13px 48px 13px 16px;position:relative;font-weight:600;min-height:48px}
+details.plain .body{padding:0 16px 16px}
+
+/* Code */
+.code{margin:0 0 12px;border-radius:12px;background:var(--code);overflow:hidden}
+.code pre{margin:0;padding:12px 14px;overflow-x:auto;font:14px/1.55 var(--mono);white-space:pre}
+.code .bar{display:flex;gap:6px;padding:0 8px 8px;flex-wrap:wrap}
+.t-k{color:var(--k);font-weight:600}.t-s{color:var(--s)}.t-n{color:var(--n)}.t-c{color:var(--c);font-style:italic}.t-f{color:var(--f)}.t-r{color:var(--r)}
+.cons{margin:0 8px 8px;border-radius:9px;background:var(--surface);font:13.5px/1.5 var(--mono);padding:8px 10px;overflow-x:auto}
+.cons:empty{display:none}
+.cons div{white-space:pre-wrap;overflow-wrap:anywhere;padding:1px 0}
+.cons div+div{border-top:.5px solid var(--sep)}
+.cons .err{color:var(--bad)} .cons .warn{color:var(--r)} .cons .alert::before{content:"alert: ";color:var(--label2)}
+.cons .none{color:var(--label2);font-family:var(--font);font-size:.8125rem}
+.note{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:.9375rem}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.tip{background:var(--accent-tint)}
+.note.warn{background:var(--warn-tint)}
+
+/* Tables */
+.tbl{overflow-x:auto;border-radius:10px;border:.5px solid var(--sep);margin:0 0 12px;background:var(--surface)}
+.tbl table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 10px;text-align:left;border-bottom:.5px solid var(--sep);vertical-align:top}
+.tbl th{background:var(--fill);font-weight:600;font-size:.8125rem;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.m{font-family:var(--mono);white-space:nowrap}
+.tbl td code{background:none;padding:0}
+.fb{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:.9375rem}
+.fb.ok{background:var(--ok-tint)} .fb.bad{background:var(--bad-tint)} .fb.info{background:var(--fill)}
+.fb strong{display:block}
+.fb.ok strong{color:var(--ok)} .fb.bad strong{color:var(--bad)}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--bad);font-weight:700}
+
+/* Regex lab */
+.rx{display:flex;align-items:center;gap:4px;border:1px solid var(--sep);border-radius:12px;background:var(--surface);padding:0 10px;font:16px var(--mono)}
+.rx:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.rx>span{color:var(--label2);font-weight:700}
+.rx input{flex:1;min-width:0;border:0;background:none;color:var(--label);font:16px/1.3 var(--mono);padding:11px 2px;outline:none}
+.rx .fl{color:var(--r);min-width:1ch}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.flag{border:0;border-radius:9px;background:var(--fill);color:var(--label);font:500 .875rem/1.2 var(--font);min-height:36px;padding:6px 10px;cursor:pointer}
+.flag b{font-family:var(--mono)}
+.flag[aria-pressed="true"]{background:var(--accent-fill);color:#fff}
+textarea.txt{display:block;width:100%;min-height:130px;border:1px solid var(--sep);border-radius:12px;resize:vertical;padding:10px 12px;font:16px/1.5 var(--mono);background:var(--surface);color:var(--label)}
+textarea.txt:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+mark{color:inherit;border-radius:3px;padding:0 1px}
+mark.m0{background:var(--mk0)} mark.m1{background:var(--mk1)}
+mark.z{display:inline-block;width:2px;height:1.1em;vertical-align:text-bottom;background:var(--accent-fill);padding:0;margin:0 1px}
+.lines{background:var(--surface);border-radius:14px;overflow:hidden;margin:0 0 12px}
+.ln{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;font:15px/1.45 var(--mono)}
+.ln+.ln{border-top:.5px solid var(--sep)}
+.ln .s{flex:none;width:1.3em;text-align:center;font-family:var(--font);font-weight:700}
+.ln .v{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln .x{flex:none;font:600 .75rem/1.6 var(--font);padding:1px 8px;border-radius:7px;background:var(--fill);color:var(--label2)}
+.ln.ok{background:var(--ok-tint)} .ln.bad{background:var(--bad-tint)}
+.textout{background:var(--surface);border-radius:14px;padding:12px 14px;margin:0 0 12px;font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tok{display:flex;gap:12px;padding:8px 0;align-items:baseline}
+.tok+.tok{border-top:.5px solid var(--sep)}
+.tok code{flex:none;font-size:.9375rem;color:var(--r);background:var(--fill)}
+.tok span{font-size:.9375rem}
+
+/* Array lab */
+.cells{display:flex;flex-wrap:wrap;gap:6px;min-height:68px;margin:0 0 10px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cell b{min-width:48px;padding:9px 10px;border-radius:10px;background:var(--fill);font:600 15px var(--mono);text-align:center;transition:background .3s}
+.cell i{font:12px var(--mono);color:var(--label2);font-style:normal}
+.cell.hot b{background:var(--accent-tint);box-shadow:inset 0 0 0 2px var(--accent-fill)}
+.cell.new b{animation:pop .35s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.empty{color:var(--label2);font-size:.9375rem;padding:10px 0}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:0 0 12px}
+.ops .chip{width:100%;text-align:center}
+.ret{font:14px/1.5 var(--mono);padding:10px 12px;border-radius:10px;background:var(--code);margin:0 0 10px;overflow-wrap:anywhere}
+.badge{display:inline-block;font:600 .75rem/1.5 var(--font);padding:1px 8px;border-radius:7px;margin-left:6px;vertical-align:1px}
+.badge.mut{background:var(--warn-tint)} .badge.pure{background:var(--ok-tint)}
+
+/* Math lab */
+.nl{width:100%;max-width:520px;display:block;margin:0 auto 8px}
+.nl text{font:12px var(--mono);fill:var(--label2)}
+.nl .ax{stroke:var(--label2);stroke-width:1.5}
+.nl .x{fill:var(--label);font-weight:700}
+.hist{display:flex;align-items:flex-end;gap:4px;height:170px;margin:0 0 6px;padding-top:16px}
+.hist div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.hist i{display:block;width:100%;background:var(--accent-fill);border-radius:5px 5px 0 0;transition:height .3s;min-height:1px}
+.hist i.lo{background:var(--c2)} .hist i.zero{background:var(--bad)}
+.hist small{font:11px var(--mono);color:var(--label2);margin-bottom:2px}
+.hist-x{display:flex;gap:4px;margin:0 0 10px}
+.hist-x span{flex:1;min-width:0;text-align:center;font:600 12px var(--mono)}
+
+/* Stages */
+.stage-code{font:15px/1.5 var(--mono);padding:10px 12px;border-radius:10px;background:var(--code);margin:0 0 8px;overflow-x:auto;white-space:nowrap;color:var(--r)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{flex:none;border:0;background:var(--fill);color:var(--label);font:500 .875rem/1 var(--mono);padding:9px 11px;border-radius:9px;cursor:pointer;min-height:36px;white-space:nowrap}
+.chip:active{opacity:.6}
+.chip[aria-pressed="true"]{background:var(--accent-fill);color:#fff}
+.chip.fx{font-family:var(--font)}
+
+/* Editor */
+.editor{background:var(--surface);border-radius:14px;overflow:hidden;margin:0 0 12px;border:1px solid var(--sep)}
+.editor:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.kbar{display:flex;gap:6px;overflow-x:auto;padding:8px;border-bottom:.5px solid var(--sep);scrollbar-width:none}
+.kbar::-webkit-scrollbar{display:none}
+textarea.js-in{display:block;width:100%;min-height:220px;border:0;resize:vertical;padding:12px 14px;font:16px/1.5 var(--mono);background:transparent;color:var(--label);outline:none;tab-size:2;white-space:pre;overflow-x:auto}
+.editor .rx{border:0;border-radius:0;box-shadow:none}
+.back{appearance:none;border:0;background:none;color:var(--accent);font:inherit;padding:12px 0 0;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px}
+.task-text{font-size:1.0625rem}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:20px 0 0}
+.tests td.s{width:1.6em;font-weight:700;text-align:center}
+.tests tr.ok td.s{color:var(--ok)} .tests tr.bad td.s{color:var(--bad)}
+.tests td.m{white-space:pre-wrap;overflow-wrap:anywhere;min-width:90px}
+
+/* Quiz */
+.qmeta{display:flex;justify-content:space-between;font-size:.8125rem;color:var(--label2);margin:0 0 8px}
+.qtext{font-size:1.25rem;font-weight:600;margin:14px 0 12px;line-height:1.3}
+.opts{display:grid;gap:8px;margin:0 0 12px}
+.opt{border:0;text-align:left;background:var(--fill);color:var(--label);font:inherit;padding:13px 16px;border-radius:12px;min-height:52px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt:disabled{cursor:default;color:var(--label)}
+.opt .mk{flex:none;width:1.2em;font-weight:700}
+.opt>span:last-child{min-width:0;overflow-wrap:anywhere}
+.opt.right{background:var(--ok-tint);box-shadow:inset 0 0 0 2px var(--ok)}
+.opt.wrong{background:var(--bad-tint);box-shadow:inset 0 0 0 2px var(--bad)}
+.opt code{background:none;padding:0}
+.ans,.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border-radius:12px;margin:0 0 10px;align-items:flex-start}
+.ans{border:1.5px dashed var(--sep)}
+.ans:empty::before{content:"Dotykaj fragmentów poniżej w odpowiedniej kolejności";color:var(--label2);font-size:.875rem;padding:8px}
+.big{font-size:3rem;font-weight:700;line-height:1;margin:8px 0}
+
+/* Form demo */
+.demo-in:invalid{border-color:var(--bad)}
+.demo-in:valid:not(:placeholder-shown){border-color:var(--ok)}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="tabbar" aria-label="Sekcje">
+  <div class="brand"><b>JS · powtórka</b><span>regex, tablice, funkcje, Math</span></div>
+  <button data-tab="teoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a3 3 0 0 1 3-3h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 0 0 2h12a1 1 0 1 1 0 2H7a3 3 0 0 1-3-3z"/></svg>Teoria</button>
+  <button data-tab="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 2h8a1 1 0 1 1 0 2h-1v5.1l5.6 9.4A2.3 2.3 0 0 1 18.6 22H5.4a2.3 2.3 0 0 1-2-3.5L9 9.1V4H8a1 1 0 0 1 0-2zm3 2v5.4a1 1 0 0 1-.1.5L8.6 14h6.8l-2.3-4.1a1 1 0 0 1-.1-.5V4z"/></svg>Lab</button>
+  <button data-tab="zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2.3 4.3a1 1 0 0 0 0 1.4L8.6 12l-2.3 2.3a1 1 0 1 0 1.4 1.4l3-3a1 1 0 0 0 0-1.4l-3-3a1 1 0 0 0-1.4 0zM12 15a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2z"/></svg>Zadania</button>
+  <button data-tab="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 13.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 6c-2 0-3.5 1.3-3.5 3a1 1 0 0 0 2 0c0-.6.6-1 1.5-1s1.5.5 1.5 1.1c0 .5-.3.8-1 1.2-.9.6-1.5 1.2-1.5 2.4a1 1 0 0 0 2 0c0-.4.2-.6.8-1 .9-.6 1.7-1.3 1.7-2.6C15.5 7.3 14 6 12 6z"/></svg>Quiz</button>
+  <button data-tab="sciaga"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 11a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2zm0 4a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2z"/></svg>Ściąga</button>
+</nav>
+
+<main>
+
+<!-- ============ TEORIA ============ -->
+<section class="view" id="v-teoria" hidden>
+  <header class="lt"><h1>Teoria</h1><p>Każdy przykład kodu możesz uruchomić. Wynik pojawi się pod nim, tak jak w konsoli przeglądarki.</p></header>
+  <div class="seg" role="group" aria-label="Temat" id="th-seg">
+    <button data-seg="re">Regex</button><button data-seg="tab">Tablice</button><button data-seg="fn">Funkcje</button><button data-seg="math">Math</button>
+  </div>
+
+  <!-- REGEX -->
+  <div data-pane="re">
+    <details class="topic"><summary><b>Czym jest wyrażenie regularne</b><span>/wzorzec/flagi i new RegExp()</span></summary><div class="body">
+      <p>Wyrażenie regularne (<b>regex</b>) opisuje wzorzec tekstu, np. „11 cyfr” albo „dwie cyfry, myślnik, trzy cyfry”. Dzięki niemu sprawdzisz, czy dane z formularza mają właściwą postać. Te same wzorce działają w atrybucie <code>pattern</code>, w PHP, Pythonie i w <code>grep</code>.</p>
+      <p>Wzorzec piszemy między ukośnikami, <b>bez cudzysłowów</b>. Za ostatnim ukośnikiem mogą stać flagi.</p>
+<pre class="js">const wyrazenie = /pl/;
+const bezWielkosciLiter = /pl/i;
+
+// wzorzec z tekstu (np. wpisanego przez użytkownika):
+const imie = "Ania";
+const wzorzec = new RegExp(imie, "i");   // to samo co /Ania/i
+console.log(wzorzec);
+console.log(wzorzec.test("ANIA ma kota"));</pre>
+      <div class="note tip"><b>Kiedy new RegExp()?</b>Tylko wtedy, gdy wzorzec powstaje w trakcie działania programu. Wtedy podajesz go jako tekst w cudzysłowie, bez ukośników.</div>
+    </div></details>
+
+    <details class="topic"><summary><b>test() i search()</b><span>Czy pasuje? Gdzie jest?</span></summary><div class="body">
+      <p><code>test()</code> zwraca <code>true</code> albo <code>false</code>. To podstawowa metoda do sprawdzania danych. Wywołujesz ją <b>na wzorcu</b>, a tekst podajesz w nawiasie.</p>
+<pre class="js">const wyrazenie = /pl/;
+const domena = "interia.pl";
+if (wyrazenie.test(domena)) {
+  console.log("Jesteśmy w Polsce");
+}</pre>
+      <p><code>search()</code> zwraca indeks pierwszego znaku dopasowania albo <code>-1</code>. Tu jest odwrotnie: wywołujesz ją <b>na tekście</b>, a wzorzec podajesz w nawiasie.</p>
+<pre class="js">const domena = "interia.pl";
+console.log(domena.search(/pl/));    // 8
+console.log(domena.search(/com/));   // -1</pre>
+      <div class="note warn"><b>Zapamiętaj kierunek</b><code>wzorzec.test(tekst)</code>, ale <code>tekst.search(wzorzec)</code>, <code>tekst.match(wzorzec)</code> i <code>tekst.replace(wzorzec, …)</code>.</div>
+    </div></details>
+
+    <details class="topic"><summary><b>match() i replace()</b><span>Wyciąganie i zamiana fragmentów</span></summary><div class="body">
+      <p><code>match()</code> z flagą <code>g</code> zwraca tablicę wszystkich dopasowań, bez <code>g</code> tylko pierwsze, a gdy nic nie znajdzie, zwraca <code>null</code>.</p>
+<pre class="js">const tekst = "Zamówienie 12 sztuk, cena 349 zł";
+const liczby = tekst.match(/\d+/g);
+console.log(liczby);              // ["12", "349"] — to napisy!
+console.log("abc".match(/\d+/g)); // null</pre>
+      <p><code>replace()</code> zamienia dopasowania na podany tekst: z flagą <code>g</code> wszystkie, bez niej tylko pierwsze.</p>
+<pre class="js">const zdanie = "Lubię   js,  bo JS  jest   fajny";
+const krok1 = zdanie.replace(/\s+/g, " ");          // grupy spacji → jedna spacja
+const krok2 = krok1.replace(/js/gi, "JavaScript");  // i: także "JS"
+console.log(krok1);
+console.log(krok2);
+console.log("a-b-c".replace(/-/, "+"));   // bez g: tylko pierwszy</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Metaznaki</b><span>\d \w \s . ^ $ [ ] ( ) | ? + * {n}</span></summary><div class="body">
+      <p>Bez <code>^</code> i <code>$</code> wystarczy, że wzorzec znajdzie się <b>gdziekolwiek</b> w tekście, dlatego <code>/\d\d/</code> pasuje też do „rok 2024”. Dotknij <b>Wypróbuj</b>, by otworzyć przykład w Labie.</p>
+      <div id="meta-table"></div>
+    </div></details>
+
+    <details class="topic"><summary><b>Flagi i polskie litery</b><span>i, g, u oraz pułapka z test()</span></summary><div class="body">
+      <div class="tbl"><table><thead><tr><th>Flaga</th><th>Znaczenie</th><th>Przykład</th></tr></thead><tbody>
+        <tr><td class="m">i</td><td>nie rozróżnia wielkości liter</td><td class="m">/ma/i → Ma, MA, mA</td></tr>
+        <tr><td class="m">g</td><td>wszystkie wystąpienia (w match() i replace())</td><td class="m">"a-b-c".replace(/-/g, "+") → "a+b+c"</td></tr>
+        <tr><td class="m">u</td><td>tryb Unicode: pozwala użyć <code>\p{L}</code>, czyli dowolnej litery, także polskiej</td><td class="m">/^\p{L}+$/u → Łódź</td></tr>
+      </tbody></table></div>
+      <div class="note warn"><b>Polskie litery</b><code>[a-zA-Z]</code> i <code>\w</code> nie obejmują ą, ć, ę, ł, ń, ó, ś, ź, ż. Dopisz je do zakresu albo użyj <code>\p{L}</code> z flagą <code>u</code>.</div>
+<pre class="js">console.log(/^[a-zA-Z]+$/.test("Łódź"));                   // false
+console.log(/^[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+$/.test("Łódź"));   // true
+console.log(/^\p{L}+$/u.test("Łódź"));                      // true</pre>
+      <p><b>Nie łącz flagi g z test().</b> Wzorzec z <code>g</code> pamięta, gdzie skończył (<code>lastIndex</code>), więc kolejne wywołanie zaczyna szukać dalej:</p>
+<pre class="js">const wzor = /kot/g;
+console.log(wzor.test("kot"));   // true
+console.log(wzor.test("kot"));   // false (!)
+console.log(wzor.test("kot"));   // znowu true</pre>
+    </div></details>
+
+    <details class="topic" id="stages-topic"><summary><b>Budujemy wzorzec krok po kroku</b><span>PESEL, nazwisko, plik graficzny</span></summary><div class="body">
+      <p>Przełączaj etapy i patrz, które teksty zaczynają być odrzucane. Kolumna po prawej mówi, jak <b>powinno</b> być.</p>
+      <div class="seg" role="group" aria-label="Przykład" id="stage-seg"></div>
+      <div id="stage-box"></div>
+    </div></details>
+
+    <details class="topic"><summary><b>Regex w formularzu</b><span>Atrybut pattern albo JavaScript</span></summary><div class="body">
+      <p><b>Wariant A: sam HTML.</b> Przeglądarka sprawdza pole przed wysłaniem. W <code>pattern</code> wzorzec piszesz <b>bez ukośników i bez ^ $</b>, bo zawsze sprawdzane jest całe pole.</p>
+<pre class="js" data-norun>&lt;input type="text" pattern="[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,}"
+       title="Co najmniej 2 litery" required&gt;</pre>
+      <div class="card" style="background:var(--code)"><label class="fld" for="demo-in">Wypróbuj: nazwisko (co najmniej 2 litery)</label>
+        <input class="in demo-in" id="demo-in" pattern="[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,}" placeholder="np. Łoś" autocomplete="off">
+        <p class="foot" id="demo-msg" style="margin:6px 0 0" aria-live="polite">Wpisz coś, a ramka zmieni kolor.</p></div>
+      <p><b>Wariant B: JavaScript.</b> Przycisk ma <code>type="button"</code>, więc nie wysyła formularza. W JS wzorzec ma ukośniki oraz <code>^</code> i <code>$</code>.</p>
+<pre class="js" data-norun>document.getElementById("sprawdz").addEventListener("click", function () {
+  const nazwisko = document.getElementById("nazwisko").value;
+  const wzor = /^[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,}$/;
+  const wynik = document.getElementById("wynik");
+  if (wzor.test(nazwisko)) {
+    wynik.textContent = "Nazwisko poprawne";
+  } else {
+    wynik.textContent = "Popraw nazwisko";
+  }
+});</pre>
+      <div class="note tip"><b>Nie łącz obu wariantów w jednym polu</b>Gdy <code>pattern</code> nie przepuści danych, przeglądarka zablokuje formularz i skrypt się nie uruchomi. A dane i tak sprawdza się ponownie na serwerze (np. w PHP).</div>
+    </div></details>
+  </div>
+
+  <!-- TABLICE -->
+  <div data-pane="tab">
+    <details class="topic"><summary><b>Tworzenie tablicy</b><span>[ ], const a let, new Array()</span></summary><div class="body">
+      <p>Tablica trzyma wiele wartości pod jedną nazwą. Każdy element ma numer, czyli <b>indeks</b>. Nie podajesz typu ani rozmiaru: tablica sama rośnie i maleje.</p>
+<pre class="js">const dni = ["Pn", "Wt", "Sr"];
+const pusta = [];
+const dluznik = [1, 100, "Jan Kowalski", false];   // różne typy
+console.log(dni, pusta, dluznik);
+console.log(new Array(3));   // NIE [3], tylko 3 puste miejsca</pre>
+      <p><code>const</code> blokuje tylko <b>przypisanie innej tablicy</b>. Zawartość możesz zmieniać. Gdy zamierzasz przypisać nową tablicę, użyj <code>let</code>. <code>var</code> to stary zapis, dziś go nie używamy.</p>
+<pre class="js">const dni = ["Pn"];
+dni.push("Wt");        // OK: zmieniamy zawartość
+console.log(dni);
+dni = ["Nd"];          // błąd: nowa tablica w stałej</pre>
+      <div class="note warn"><b>Cudzysłowy drukarskie</b>„ ” ‘ ’ z Worda wywołują błąd skryptu. W kodzie używaj tylko prostych <code>"</code> i <code>'</code>.</div>
+    </div></details>
+
+    <details class="topic"><summary><b>Dostęp do elementów i length</b><span>dni[0], dni.length, at(-1)</span></summary><div class="body">
+      <p>Indeksy liczymy od <b>0</b>. Ten sam zapis służy do odczytu i do zmiany. <code>length</code> to właściwość, więc piszesz ją <b>bez nawiasów</b> (inaczej niż <code>napis.length()</code> w C++).</p>
+<pre class="js">const dni = ["Pn", "Wt", "Sr"];
+console.log(dni[0]);               // "Pn"
+dni[1] = "Wto";                    // podmiana
+console.log(dni[10]);              // undefined — to nie jest błąd
+console.log(dni.length);           // 3
+console.log(dni[dni.length - 1]);  // ostatni
+console.log(dni.at(-1));           // ostatni, krócej</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Pętle po tablicy i join()</b><span>for, for...of, a nie for...in</span></summary><div class="body">
+<pre class="js">const dni = ["Pn", "Wt", "Sr"];
+
+for (let i = 0; i &lt; dni.length; i++) {   // gdy potrzebny indeks
+  console.log(i + ": " + dni[i]);
+}
+for (const dzien of dni) {               // gdy wystarczą wartości
+  console.log(dzien);
+}
+console.log(dni.join(", "));             // "Pn, Wt, Sr" — do wyświetlenia</pre>
+      <div class="note warn"><b>Nie używaj for...in do tablic</b>Zwraca indeksy jako napisy ("0", "1", …) i może zwrócić także inne właściwości tablicy.</div>
+      <p>Na stronie wynik pokazujesz np. tak: <code>document.getElementById("wynik").textContent = dni.join(", ");</code></p>
+    </div></details>
+
+    <details class="topic"><summary><b>Tablice dwuwymiarowe</b><span>Tablica tablic: [wiersz][kolumna]</span></summary><div class="body">
+<pre class="js">const dniMiesiaca = [
+  ["Styczeń", 31],
+  ["Luty", 28],
+  ["Marzec", 31]
+];
+console.log(dniMiesiaca[0][1]);   // 31 — wiersz 0, kolumna 1
+for (let i = 0; i &lt; dniMiesiaca.length; i++) {
+  console.log(dniMiesiaca[i][0] + " ma " + dniMiesiaca[i][1] + " dni");
+}</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Metody, które zmieniają tablicę</b><span>shift, pop, unshift, push, sort, reverse</span></summary><div class="body">
+      <p>Wykonujemy po kolei, zaczynając od <code>["Pn", "Wt", "Sr"]</code>. Te metody zmieniają oryginał, więc nie trzeba przypisywać wyniku.</p>
+      <div class="tbl"><table><thead><tr><th>Metoda</th><th>Działanie</th><th>Instrukcja</th><th>dni po</th></tr></thead><tbody>
+        <tr><td class="m">shift()</td><td>usuwa pierwszy (i go zwraca)</td><td class="m">dni.shift();</td><td class="m">Wt Sr</td></tr>
+        <tr><td class="m">pop()</td><td>usuwa ostatni (i go zwraca)</td><td class="m">dni.pop();</td><td class="m">Wt</td></tr>
+        <tr><td class="m">unshift(el)</td><td>dodaje na początek</td><td class="m">dni.unshift("Nd");</td><td class="m">Nd Wt</td></tr>
+        <tr><td class="m">push(el)</td><td>dodaje na koniec (jeden lub kilka)</td><td class="m">dni.push("Cz", "Pn");</td><td class="m">Nd Wt Cz Pn</td></tr>
+        <tr><td class="m">sort()</td><td>sortuje</td><td class="m">dni.sort();</td><td class="m">Cz Nd Pn Wt</td></tr>
+        <tr><td class="m">reverse()</td><td>odwraca kolejność</td><td class="m">dni.reverse();</td><td class="m">Wt Pn Nd Cz</td></tr>
+      </tbody></table></div>
+      <button class="btn tint sm" data-golab="tab">Odtwórz krok po kroku w Labie</button>
+    </div></details>
+
+    <details class="topic"><summary><b>Sortowanie liczb i polskich słów</b><span>sort((a, b) => a - b), localeCompare</span></summary><div class="body">
+      <p><code>sort()</code> domyślnie porównuje elementy <b>jak napisy</b>, znak po znaku. Dla liczb podaj funkcję porównującą.</p>
+<pre class="js">const liczby = [10, 9, 100, 25];
+console.log(liczby.sort());                    // jak napisy!
+console.log(liczby.sort((a, b) => a - b));     // rosnąco
+console.log(liczby.sort((a, b) => b - a));     // malejąco
+
+const miasta = ["Łódź", "Zakopane", "Kraków"];
+console.log(miasta.sort());                                   // Łódź na końcu
+console.log(miasta.sort((a, b) => a.localeCompare(b, "pl")));  // po polsku</pre>
+      <p class="foot">Funkcja porównująca zwraca liczbę ujemną, gdy <code>a</code> ma być przed <code>b</code>, dodatnią, gdy po, i 0, gdy są równe.</p>
+    </div></details>
+
+    <details class="topic"><summary><b>Wyszukiwanie: indexOf i includes</b><span>Indeks albo -1, true albo false</span></summary><div class="body">
+<pre class="js">const kolory = ["red", "green", "blue"];
+console.log(kolory.indexOf("blue"));     // 2
+console.log(kolory.indexOf("pink"));     // -1 — brak
+console.log(kolory.includes("green"));   // true</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>slice() a splice()</b><span>Kopia fragmentu kontra zmiana tablicy</span></summary><div class="body">
+      <p><code>slice(od, do)</code> zwraca <b>kopię</b> fragmentu, bez elementu o indeksie <code>do</code>, i nie zmienia tablicy. <code>splice(od, ile, ...nowe)</code> usuwa elementy i może wstawić nowe, czyli <b>zmienia</b> tablicę.</p>
+<pre class="js">const litery = ["a", "b", "c", "d", "e"];
+console.log(litery.slice(1, 3));   // ["b", "c"]
+console.log(litery);               // bez zmian
+litery.splice(1, 2);               // usuń 2 od indeksu 1
+console.log(litery);               // ["a", "d", "e"]
+litery.splice(1, 0, "x");          // wstaw "x" na pozycję 1
+console.log(litery);</pre>
+      <button class="btn tint sm" data-golab="tab">Wypróbuj w Labie</button>
+    </div></details>
+
+    <details class="topic"><summary><b>map(), filter(), forEach()</b><span>Dla chętnych: nowe tablice bez pętli</span></summary><div class="body">
+      <p><code>map()</code> tworzy nową tablicę z przekształconych elementów. <code>filter()</code> zostawia tylko te, dla których funkcja zwróci <code>true</code>. Oryginał się nie zmienia.</p>
+<pre class="js">const ceny = [12, 50, 7, 30];
+const brutto = ceny.map(function (c) { return c * 1.23; });
+const drogie = ceny.filter(c => c > 20);
+console.log(brutto);
+console.log(drogie);
+ceny.forEach((c, i) => console.log(i, c));   // jak for...of, z indeksem</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>split() i join()</b><span>Tekst ↔ tablica</span></summary><div class="body">
+      <p><code>split()</code> tnie tekst na tablicę w miejscu separatora. <code>join()</code> skleja tablicę w tekst. Przydaje się np. do daty „12 maj”.</p>
+<pre class="js">const data = "12 maj";
+const czesci = data.split(" ");
+console.log(czesci);                 // ["12", "maj"]
+const dzien = Number(czesci[0]);     // tekst "12" → liczba 12
+console.log(dzien + 1);
+console.log(["a", "b", "c"].join("-"));</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Kolekcja Map</b><span>Klucz → wartość zamiast numeru</span></summary><div class="body">
+      <p>W JS nie ma tablic asocjacyjnych jak w PHP. Zapis <code>tab["luty"] = 28</code> na zwykłej tablicy pozornie działa, ale <code>length</code> dalej wynosi 0. Do par <b>klucz → wartość</b> służy <code>Map</code>.</p>
+<pre class="js">const miesiace = new Map();
+miesiace.set("styczeń", 31);
+miesiace.set("luty", 28);
+miesiace.set("marzec", 31);
+
+console.log(miesiace.get("luty"));   // 28
+console.log(miesiace.has("maj"));    // false
+console.log(miesiace.size);          // 3 — size, nie length
+miesiace.delete("marzec");
+
+for (const [miesiac, dni] of miesiace) {
+  console.log(miesiac + ": " + dni);
+}
+let suma = 0;
+for (const dni of miesiace.values()) {   // same klucze: keys()
+  suma += dni;
+}
+console.log(suma);</pre>
+      <p>Map możesz od razu wypełnić tablicą par:</p>
+<pre class="js">const ceny = new Map([["123a", 250], ["456b", 99], ["789c", 1200]]);
+console.log(ceny.get("456b"));</pre>
+    </div></details>
+  </div>
+
+  <!-- FUNKCJE -->
+  <div data-pane="fn">
+    <details class="topic"><summary><b>Deklaracja i wywołanie</b><span>Parametry a argumenty</span></summary><div class="body">
+      <p>Funkcja to nazwany kawałek kodu, który uruchamiasz, kiedy chcesz, i to wiele razy. W nawiasie przy definicji są <b>parametry</b> (nazwy), a przy wywołaniu <b>argumenty</b> (konkretne wartości).</p>
+<pre class="js">function powitaj(imie) {           // imie — parametr
+  console.log("Cześć, " + imie + "!");
+}
+powitaj("Ola");                     // "Ola" — argument
+powitaj("Kuba");</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>return — wynik funkcji</b><span>Bez return funkcja zwraca undefined</span></summary><div class="body">
+      <p><code>return</code> oddaje wynik i <b>natychmiast kończy</b> funkcję. Kod za nim się nie wykona. Funkcja bez <code>return</code> zwraca <code>undefined</code>.</p>
+<pre class="js">function pole(a, b) {
+  return a * b;
+  console.log("tego nie zobaczysz");
+}
+function bezReturn(a, b) {
+  a * b;
+}
+const wynik = pole(3, 4);
+console.log(wynik);              // 12
+console.log(bezReturn(3, 4));    // undefined
+console.log(pole(2, 5) + 1);     // wynik można od razu użyć</pre>
+      <div class="note tip"><b>console.log() to nie return</b>Wypisanie wyniku nie oddaje go z funkcji. W zadaniach automat sprawdza to, co zwraca <code>return</code>.</div>
+    </div></details>
+
+    <details class="topic"><summary><b>Brakujące argumenty i wartości domyślne</b><span>undefined, NaN i parametr = wartość</span></summary><div class="body">
+<pre class="js">function dodaj(a, b) {
+  return a + b;
+}
+console.log(dodaj(2));            // NaN — b jest undefined
+
+function pole(a, b = a) {         // b domyślnie równe a
+  return a * b;
+}
+console.log(pole(3, 4));          // 12
+console.log(pole(5));             // 25 — kwadrat
+
+function powitanie(imie = "nieznajomy") {
+  return "Cześć, " + imie + "!";
+}
+console.log(powitanie());</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Trzy sposoby zapisu</b><span>Deklaracja, wyrażenie, funkcja strzałkowa</span></summary><div class="body">
+<pre class="js">// 1. deklaracja
+function kwadrat1(x) {
+  return x * x;
+}
+// 2. wyrażenie funkcyjne
+const kwadrat2 = function (x) {
+  return x * x;
+};
+// 3. funkcja strzałkowa
+const kwadrat3 = (x) => {
+  return x * x;
+};
+// 3b. krótko: jedna instrukcja = wynik, bez return i { }
+const kwadrat4 = x => x * x;
+
+console.log(kwadrat1(3), kwadrat2(3), kwadrat3(3), kwadrat4(3));</pre>
+      <p>Różnica w praktyce: <b>deklarację</b> można wywołać, zanim pojawi się w kodzie. Funkcji w <code>const</code> nie.</p>
+<pre class="js">console.log(dodaj(2, 3));      // działa: 5
+function dodaj(a, b) { return a + b; }
+
+console.log(razy(2, 3));       // błąd!
+const razy = (a, b) => a * b;</pre>
+      <div class="tbl"><table><thead><tr><th>Strzałkowa</th><th>To samo co</th></tr></thead><tbody>
+        <tr><td class="m">x => x * 2</td><td class="m">function (x) { return x * 2; }</td></tr>
+        <tr><td class="m">(a, b) => a + b</td><td class="m">function (a, b) { return a + b; }</td></tr>
+        <tr><td class="m">() => Math.random()</td><td class="m">function () { return Math.random(); }</td></tr>
+      </tbody></table></div>
+    </div></details>
+
+    <details class="topic"><summary><b>Zasięg zmiennych</b><span>Lokalne, globalne, blokowe</span></summary><div class="body">
+      <p>Zmienna utworzona w funkcji (<code>let</code>, <code>const</code>, parametr) jest <b>lokalna</b>: nie widać jej na zewnątrz. Zmienna z zewnątrz (<b>globalna</b>) jest widoczna w funkcji. <code>let</code> i <code>const</code> żyją tylko w swoim bloku <code>{ }</code>.</p>
+<pre class="js">const vat = 0.23;              // globalna
+function brutto(netto) {
+  const wynik = netto * (1 + vat);   // lokalna; vat widać
+  return wynik;
+}
+console.log(brutto(100));
+console.log(typeof wynik);     // "undefined" — poza funkcją jej nie ma
+
+if (true) {
+  let x = 5;
+}
+console.log(typeof x);         // "undefined" — let żyje tylko w { }</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Funkcja jako argument</b><span>Callback: sort, map, filter, zdarzenia</span></summary><div class="body">
+      <p>Funkcję można przekazać innej funkcji jak zwykłą wartość. Taka przekazana funkcja to <b>callback</b>: wywoła ją ktoś inny, we właściwym momencie.</p>
+<pre class="js">const liczby = [5, 1, 4];
+liczby.sort((a, b) => a - b);                  // sort wywołuje naszą funkcję
+console.log(liczby);
+console.log(liczby.map(x => x * 10));
+
+function zastosuj(tab, f) {                    // nasza funkcja z callbackiem
+  const wynik = [];
+  for (const el of tab) {
+    wynik.push(f(el));
+  }
+  return wynik;
+}
+console.log(zastosuj([1, 2, 3], x => x + 100));</pre>
+      <p>Tak samo działa obsługa zdarzeń: <code>przycisk.addEventListener("click", function () { … })</code>. Przeglądarka wywoła funkcję po kliknięciu. Uwaga: piszesz nazwę funkcji <b>bez nawiasów</b>, np. <code>addEventListener("click", sprawdz)</code>. Z nawiasami wywołałbyś ją od razu.</p>
+    </div></details>
+
+    <details class="topic"><summary><b>Rekurencja</b><span>Funkcja, która wywołuje samą siebie</span></summary><div class="body">
+      <p>Potrzebny jest <b>warunek stopu</b>, inaczej wywołania nigdy się nie skończą.</p>
+<pre class="js">function silnia(n) {
+  if (n &lt;= 1) return 1;          // warunek stopu
+  return n * silnia(n - 1);
+}
+console.log(silnia(5));   // 5 * 4 * 3 * 2 * 1 = 120
+
+function silniaPetla(n) {       // to samo pętlą
+  let wynik = 1;
+  for (let i = 2; i &lt;= n; i++) wynik *= i;
+  return wynik;
+}
+console.log(silniaPetla(5));</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Tekst a liczba</b><span>prompt() zwraca napis: Number, parseInt</span></summary><div class="body">
+      <p><code>prompt()</code> i <code>input.value</code> zawsze dają <b>tekst</b>. <code>+</code> na tekstach skleja je zamiast dodawać.</p>
+<pre class="js">const a = "2", b = "3";          // tak przychodzi z prompt()
+console.log(a + b);              // "23" — sklejenie!
+console.log(a * b);              // 6 — * zamienia na liczby samo
+console.log(Number(a) + Number(b));          // 5
+console.log(parseInt("12px"), parseFloat("3.5 kg"));  // 12 3.5
+console.log(Number("12px"));     // NaN — Number jest surowszy
+console.log(isNaN(Number("abc")));           // true</pre>
+    </div></details>
+  </div>
+
+  <!-- MATH -->
+  <div data-pane="math">
+    <details class="topic"><summary><b>Obiekt Math</b><span>Gotowe funkcje i stałe matematyczne</span></summary><div class="body">
+      <p><code>Math</code> to wbudowany obiekt z funkcjami i stałymi. <b>Nie tworzysz go</b> przez <code>new</code>: piszesz od razu <code>Math.nazwa</code>.</p>
+<pre class="js">console.log(Math.PI);     // 3.141592653589793
+console.log(Math.E);      // 2.718281828459045
+const r = 2;
+console.log(Math.PI * r ** 2);   // pole koła
+new Math();               // błąd: Math nie jest konstruktorem</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Zaokrąglanie</b><span>round, floor, ceil, trunc i toFixed</span></summary><div class="body">
+      <div class="tbl"><table><thead><tr><th>Funkcja</th><th>Co robi</th><th>2.5</th><th>-2.5</th><th>3.7</th></tr></thead><tbody>
+        <tr><td class="m">Math.round(x)</td><td>do najbliższej całkowitej (.5 w górę)</td><td class="m">3</td><td class="m">-2</td><td class="m">4</td></tr>
+        <tr><td class="m">Math.floor(x)</td><td>w dół (w stronę −∞)</td><td class="m">2</td><td class="m">-3</td><td class="m">3</td></tr>
+        <tr><td class="m">Math.ceil(x)</td><td>w górę (w stronę +∞)</td><td class="m">3</td><td class="m">-2</td><td class="m">4</td></tr>
+        <tr><td class="m">Math.trunc(x)</td><td>obcina część ułamkową</td><td class="m">2</td><td class="m">-2</td><td class="m">3</td></tr>
+      </tbody></table></div>
+      <p>Do określonej liczby miejsc po przecinku:</p>
+<pre class="js">const x = 3.14159;
+console.log(x.toFixed(2));                 // "3.14" — to NAPIS
+console.log(Number(x.toFixed(2)));         // 3.14 — liczba
+console.log(Math.round(x * 100) / 100);    // 3.14 — liczba</pre>
+      <button class="btn tint sm" data-golab="math">Zobacz na osi liczbowej</button>
+    </div></details>
+
+    <details class="topic"><summary><b>Losowanie</b><span>Math.random() i liczba z zakresu</span></summary><div class="body">
+      <p><code>Math.random()</code> zwraca liczbę z przedziału <b>[0, 1)</b>: może wypaść 0, nigdy 1. Liczba całkowita od <code>min</code> do <code>max</code> (włącznie):</p>
+<pre class="js">function losuj(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+console.log(losuj(1, 6));    // kostka
+console.log(losuj(1, 6));
+console.log(losuj(10, 20));
+
+const imiona = ["Ola", "Kuba", "Ewa"];
+console.log(imiona[Math.floor(Math.random() * imiona.length)]);   // losowy element</pre>
+      <div class="note warn"><b>Nie Math.round()</b><code>Math.round(Math.random() * 5) + 1</code> daje 1–6, ale 1 i 6 wypadają o połowę rzadziej niż reszta. Sprawdź to w Labie na 10 000 losowań.</div>
+      <button class="btn tint sm" data-golab="math">Porównaj wzory w Labie</button>
+    </div></details>
+
+    <details class="topic"><summary><b>Najmniejsza i największa</b><span>Math.min, Math.max i tablice</span></summary><div class="body">
+<pre class="js">console.log(Math.max(3, 9, 1));        // 9
+console.log(Math.min(3, 9, 1));        // 1
+const oceny = [4, 5, 2, 6];
+console.log(Math.max(oceny));          // NaN — tablica to nie lista liczb
+console.log(Math.max(...oceny));       // 6 — ... rozpakowuje tablicę
+console.log(Math.max());               // -Infinity — pusto</pre>
+    </div></details>
+
+    <details class="topic"><summary><b>Potęgi, pierwiastki, wartość bezwzględna</b><span>pow, **, sqrt, cbrt, abs, hypot</span></summary><div class="body">
+<pre class="js">console.log(Math.pow(2, 10), 2 ** 10);   // 1024 1024
+console.log(Math.sqrt(16));              // 4
+console.log(Math.cbrt(27));              // 3 — pierwiastek 3. stopnia
+console.log(Math.sqrt(-1));              // NaN
+console.log(Math.abs(-7));               // 7
+console.log(Math.hypot(3, 4));           // 5 — √(3² + 4²)
+console.log(Math.sign(-3));              // -1</pre>
+      <p>Odległość punktów: <code>Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)</code>.</p>
+    </div></details>
+
+    <details class="topic"><summary><b>Pułapki liczb</b><span>0.1 + 0.2, NaN, Infinity, reszta z dzielenia</span></summary><div class="body">
+<pre class="js">console.log(0.1 + 0.2);              // 0.30000000000000004
+console.log(0.1 + 0.2 === 0.3);      // false
+console.log(10 / 0);                 // Infinity
+console.log("abc" * 2);              // NaN
+console.log(NaN === NaN);            // false! sprawdzaj przez isNaN()
+console.log(7 % 2, -7 % 2);          // 1 -1 — reszta ma znak liczby
+console.log(Number.isInteger(5.0), Number.isInteger(5.5));</pre>
+      <div class="note tip"><b>Parzystość</b>Sprawdzaj <code>n % 2 === 0</code>. Warunek <code>n % 2 === 1</code> nie zadziała dla liczb ujemnych.</div>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============ LAB ============ -->
+<section class="view" id="v-lab" hidden>
+  <header class="lt"><h1>Lab</h1><p>Zmieniaj i od razu patrz, co się dzieje.</p></header>
+  <div class="seg" role="group" aria-label="Narzędzie" id="lab-seg">
+    <button data-seg="regex">Tester regex</button><button data-seg="tab">Tablica</button><button data-seg="math">Math</button>
+  </div>
+
+  <div data-pane="regex">
+    <div class="card">
+      <label class="fld" for="rx-p">Wzorzec</label>
+      <div class="editor" style="margin:0">
+        <div class="kbar" id="rx-keys" aria-label="Wstaw znak specjalny"></div>
+        <div class="rx"><span aria-hidden="true">/</span><input id="rx-p" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Wzorzec"><span aria-hidden="true">/</span><span class="fl" id="rx-fl"></span></div>
+      </div>
+      <div class="flags" role="group" aria-label="Flagi">
+        <button class="flag" data-f="g"><b>g</b> wszystkie</button><button class="flag" data-f="i"><b>i</b> bez wielkości liter</button><button class="flag" data-f="u"><b>u</b> Unicode</button>
+      </div>
+    </div>
+    <p class="list-h" style="margin-top:12px">Gotowe wzorce</p>
+    <div class="chips" id="rx-presets"></div>
+    <div class="seg" role="group" aria-label="Tryb" id="rx-mode"><button data-m="lines">Każda linia · test()</button><button data-m="text">Cały tekst · match()</button></div>
+    <label class="fld" for="rx-t" id="rx-t-l">Teksty do sprawdzenia, każdy w osobnej linii</label>
+    <textarea class="txt" id="rx-t" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <div style="height:12px"></div>
+    <div id="rx-err" aria-live="polite"></div>
+    <div id="rx-out" aria-live="polite"></div>
+    <div id="rx-rep" hidden>
+      <label class="fld" for="rx-r">replace(): zamień na</label>
+      <input class="in" id="rx-r" autocapitalize="off" autocomplete="off" spellcheck="false" style="margin-bottom:10px">
+      <div class="textout" id="rx-r-out"></div>
+    </div>
+    <details class="plain" open><summary>Co znaczy ten wzorzec</summary><div class="body" id="rx-explain"></div></details>
+  </div>
+
+  <div data-pane="tab">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><p class="h3" style="margin:0">const tab =</p><span class="foot" id="arr-len"></span></div>
+      <div class="cells" id="arr-cells" aria-live="polite"></div>
+      <div class="ret" id="arr-ret">Wybierz metodę poniżej.</div>
+    </div>
+    <div class="card">
+      <p class="h3">Tabela z karty krok po kroku</p>
+      <p class="foot" id="scen-info"></p>
+      <div class="btn-row" style="margin:0"><button class="btn" id="scen-next">Następny krok</button><button class="btn gray" id="scen-reset">Od początku</button></div>
+    </div>
+    <p class="list-h">Sam wybierz metodę</p>
+    <div class="card">
+      <div class="grid3">
+        <div><label class="fld" for="arr-v">wartość (w)</label><input class="in" id="arr-v" value="Nd" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+        <div><label class="fld" for="arr-a">od</label><input class="in" id="arr-a" type="number" inputmode="numeric" value="1"></div>
+        <div><label class="fld" for="arr-b">ile / do</label><input class="in" id="arr-b" type="number" inputmode="numeric" value="2"></div>
+      </div>
+      <div class="ops" id="arr-ops"></div>
+      <p class="fld">Zacznij od tablicy</p>
+      <div class="chips" id="arr-start" style="margin:0"></div>
+    </div>
+  </div>
+
+  <div data-pane="math">
+    <div class="card">
+      <p class="h3">Zaokrąglanie na osi liczbowej</p>
+      <label class="fld" for="m-x">x =</label>
+      <input class="in" id="m-x" type="number" step="any" inputmode="decimal" value="-2.5">
+      <div class="chips" id="m-x-chips" style="margin:10px 0"></div>
+      <svg class="nl" id="m-nl" viewBox="0 0 340 168" role="img" aria-label="Oś liczbowa z wynikami zaokrągleń"></svg>
+      <div class="tbl" id="m-tbl"></div>
+    </div>
+    <div class="card">
+      <p class="h3">Losowanie: który wzór jest uczciwy?</p>
+      <div class="grid2">
+        <div><label class="fld" for="m-min">min</label><input class="in" id="m-min" type="number" inputmode="numeric" value="1"></div>
+        <div><label class="fld" for="m-max">max</label><input class="in" id="m-max" type="number" inputmode="numeric" value="6"></div>
+      </div>
+      <div class="list" id="m-formulas" role="radiogroup" aria-label="Wzór" style="background:var(--code)"></div>
+      <button class="btn" id="m-roll" style="width:100%;margin-bottom:12px">Losuj 10 000 razy</button>
+      <div id="m-hist"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ZADANIA ============ -->
+<section class="view" id="v-zadania" hidden>
+  <div id="task-list"></div>
+  <div id="task-detail" hidden></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="view" id="v-quiz" hidden>
+  <header class="lt"><h1>Quiz</h1><p>Szybkie pytania z wyjaśnieniem po każdej odpowiedzi.</p></header>
+  <div id="quiz"></div>
+</section>
+
+<!-- ============ ŚCIĄGA ============ -->
+<section class="view" id="v-sciaga" hidden>
+  <header class="lt"><h1>Ściąga</h1><p>Wszystko na jednej stronie, do przejrzenia przed sprawdzianem.</p></header>
+
+  <p class="list-h">Regex · metody</p>
+  <div class="tbl"><table><thead><tr><th>Zapis</th><th>Zwraca</th></tr></thead><tbody>
+    <tr><td class="m">wzorzec.test(tekst)</td><td>true / false</td></tr>
+    <tr><td class="m">tekst.search(wzorzec)</td><td>indeks pierwszego dopasowania albo -1</td></tr>
+    <tr><td class="m">tekst.match(/…/g)</td><td>tablica dopasowań (napisy) albo null</td></tr>
+    <tr><td class="m">tekst.replace(/…/g, "nowy")</td><td>nowy tekst (oryginał bez zmian)</td></tr>
+    <tr><td class="m">new RegExp(zmienna, "i")</td><td>wzorzec zbudowany z tekstu</td></tr>
+  </tbody></table></div>
+
+  <p class="list-h">Regex · znaki</p>
+  <div id="cheat-meta"></div>
+  <p class="foot" style="margin:-4px 16px 12px">Flagi: <code>i</code> wielkość liter, <code>g</code> wszystkie, <code>u</code> Unicode + <code>\p{L}</code>. W <code>pattern=""</code> bez ukośników i bez ^ $.</p>
+
+  <p class="list-h">Regex · gotowe wzorce</p>
+  <div class="list" id="cheat-patterns"></div>
+
+  <p class="list-h">Tablice</p>
+  <div class="tbl"><table><thead><tr><th>Metoda</th><th>Zwraca</th><th>Zmienia?</th></tr></thead><tbody>
+    <tr><td class="m">push(el, …)</td><td>nową długość</td><td class="no">tak</td></tr>
+    <tr><td class="m">pop()</td><td>usunięty ostatni</td><td class="no">tak</td></tr>
+    <tr><td class="m">unshift(el)</td><td>nową długość</td><td class="no">tak</td></tr>
+    <tr><td class="m">shift()</td><td>usunięty pierwszy</td><td class="no">tak</td></tr>
+    <tr><td class="m">sort(f)</td><td>tę samą tablicę</td><td class="no">tak</td></tr>
+    <tr><td class="m">reverse()</td><td>tę samą tablicę</td><td class="no">tak</td></tr>
+    <tr><td class="m">splice(od, ile, …)</td><td>tablicę usuniętych</td><td class="no">tak</td></tr>
+    <tr><td class="m">slice(od, do)</td><td>kopię fragmentu</td><td class="yes">nie</td></tr>
+    <tr><td class="m">indexOf(el)</td><td>indeks albo -1</td><td class="yes">nie</td></tr>
+    <tr><td class="m">includes(el)</td><td>true / false</td><td class="yes">nie</td></tr>
+    <tr><td class="m">join(", ")</td><td>tekst</td><td class="yes">nie</td></tr>
+    <tr><td class="m">map(f) / filter(f)</td><td>nową tablicę</td><td class="yes">nie</td></tr>
+    <tr><td class="m">tab.length</td><td colspan="2">liczba elementów (bez nawiasów)</td></tr>
+  </tbody></table></div>
+  <div class="code"><pre class="js-static">liczby.sort((a, b) => a - b);                  // rosnąco liczby
+slowa.sort((a, b) => a.localeCompare(b, "pl")); // po polsku
+"12 maj".split(" ")                            // ["12", "maj"]</pre></div>
+
+  <p class="list-h">Map</p>
+  <div class="code"><pre class="js-static">const m = new Map([["123a", 250], ["456b", 99]]);
+m.set(klucz, wartosc);   m.get(klucz);   m.has(klucz);
+m.delete(klucz);         m.size;         // size, nie length
+for (const [k, v] of m) { … }   m.values()   m.keys()</pre></div>
+
+  <p class="list-h">Funkcje</p>
+  <div class="code"><pre class="js-static">function pole(a, b = a) { return a * b; }   // deklaracja, b domyślne
+const pole2 = function (a, b) { return a * b; };
+const pole3 = (a, b) => a * b;              // strzałkowa
+// bez return → undefined; brak argumentu → undefined
+// deklarację można wywołać przed definicją, const nie
+// prompt() zwraca tekst: Number("5"), parseInt("12px")</pre></div>
+
+  <p class="list-h">Math</p>
+  <div class="tbl"><table><thead><tr><th>Zapis</th><th>Wynik</th></tr></thead><tbody>
+    <tr><td class="m">Math.round(2.5) / (-2.5)</td><td class="m">3 / -2</td></tr>
+    <tr><td class="m">Math.floor(-2.5)</td><td class="m">-3 (w dół)</td></tr>
+    <tr><td class="m">Math.ceil(2.1)</td><td class="m">3 (w górę)</td></tr>
+    <tr><td class="m">Math.trunc(-2.7)</td><td class="m">-2 (obcina)</td></tr>
+    <tr><td class="m">(3.14159).toFixed(2)</td><td class="m">"3.14" (napis!)</td></tr>
+    <tr><td class="m">Math.random()</td><td class="m">[0, 1)</td></tr>
+    <tr><td class="m">Math.floor(Math.random() * (max - min + 1)) + min</td><td class="m">całkowita min…max</td></tr>
+    <tr><td class="m">Math.max(...tab)</td><td class="m">największy element</td></tr>
+    <tr><td class="m">Math.pow(2, 3) / 2 ** 3</td><td class="m">8</td></tr>
+    <tr><td class="m">Math.sqrt(16) / Math.abs(-5)</td><td class="m">4 / 5</td></tr>
+    <tr><td class="m">Math.PI</td><td class="m">3.14159…</td></tr>
+  </tbody></table></div>
+
+  <p class="list-h">Najczęstsze pułapki</p>
+  <div class="card"><ol style="margin:0">
+    <li>Regex bez <code>^</code> i <code>$</code> przepuści tekst, w którym wzorzec jest tylko fragmentem.</li>
+    <li>Kropka <code>.</code> to dowolny znak. Kropkę dosłownie piszesz <code>\.</code>.</li>
+    <li><code>[a-zA-Z]</code> i <code>\w</code> nie znają polskich liter.</li>
+    <li>Flaga <code>g</code> z <code>test()</code> daje na przemian true i false.</li>
+    <li><code>sort()</code> bez funkcji sortuje liczby jak napisy: [10, 100, 25, 9].</li>
+    <li><code>length</code> bez nawiasów; w Map jest <code>size</code>.</li>
+    <li><code>indexOf</code> zwraca -1, a <code>splice(-1, 1)</code> usuwa <b>ostatni</b> element.</li>
+    <li><code>prompt()</code> zwraca tekst: <code>"2" + "3"</code> to <code>"23"</code>.</li>
+    <li><code>toFixed()</code> zwraca napis.</li>
+    <li><code>Math.max(tablica)</code> to NaN; potrzebne <code>Math.max(...tablica)</code>.</li>
+  </ol></div>
+
+  <p class="list-h">Zadania z kart</p>
+  <div id="cheat-tasks"></div>
+</section>
+
+</main>
+
+<script>
+/* ---------- utils & storage ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const plural = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+const R = String.raw;
+const store = (() => {
+  const KEY = 'jspowt-v1';
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  s.solved = s.solved || {}; s.drafts = s.drafts || {}; s.quiz = s.quiz || {};
+  return { s, save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} } };
+})();
+function segInit(seg, cb, initial) {
+  const set = k => { $$('button', seg).forEach(b => b.setAttribute('aria-pressed', (b.dataset.seg || b.dataset.m) === k)); cb(k); };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.seg || b.dataset.m); });
+  set(initial);
+  return set;
+}
+
+/* ---------- JS highlighter ---------- */
+const JKW = 'const|let|var|function|return|if|else|for|of|in|while|do|new|true|false|null|undefined|typeof|break|continue|switch|case|default|this|try|catch';
+const JHL = new RegExp(
+  R`(\/\/[^\n]*|\/\*[\s\S]*?\*\/)` +
+  R`|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|` + '`(?:\\\\.|[^\\\\`])*`)' +
+  R`|((?<=(?:^|[=(,:!&|?;{}\[]|return)\s*)\/(?![*/\s])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+\/[dgimsuy]*)` +
+  R`|\b(\d+(?:\.\d+)?)\b|\b(${JKW})\b|([A-Za-z_$][\w$]*)(?=\s*\()`, 'gm');
+function hl(src) {
+  let out = '', last = 0;
+  src.replace(JHL, (m, c, s, r, n, k, f, off) => {
+    out += esc(src.slice(last, off)) + `<span class="t-${c ? 'c' : s ? 's' : r ? 'r' : n ? 'n' : k ? 'k' : 'f'}">${esc(m)}</span>`;
+    last = off + m.length; return m;
+  });
+  return out + esc(src.slice(last));
+}
+
+/* ---------- sandbox (runs in a Web Worker; self-contained so it can be stringified) ---------- */
+function sandboxRun(d) {
+  function fmt(v, depth) {
+    if (v === null) return 'null';
+    if (v === undefined) return 'undefined';
+    const t = typeof v;
+    if (t === 'string') return depth < 0 ? v : '"' + v + '"';
+    if (t === 'number') return Object.is(v, -0) ? '0' : String(v);
+    if (t === 'boolean' || t === 'bigint' || t === 'symbol') return String(v);
+    if (t === 'function') return 'ƒ ' + (v.name || '(anonimowa)');
+    const dd = Math.max(depth, 0) + 1;
+    if (dd > 4) return '…';
+    if (Array.isArray(v)) {
+      const items = [];
+      for (let i = 0; i < Math.min(v.length, 100); i++) items.push(i in v ? fmt(v[i], dd) : 'puste');
+      if (v.length > 100) items.push('… jeszcze ' + (v.length - 100));
+      return '[' + items.join(', ') + ']';
+    }
+    if (v instanceof Map) return 'Map(' + v.size + ') {' + [...v].map(([k, x]) => fmt(k, dd) + ' => ' + fmt(x, dd)).join(', ') + '}';
+    if (v instanceof Set) return 'Set(' + v.size + ') {' + [...v].map(x => fmt(x, dd)).join(', ') + '}';
+    if (v instanceof RegExp) return String(v);
+    if (v instanceof Error) return v.name + ': ' + v.message;
+    try { return '{' + Object.keys(v).map(k => k + ': ' + fmt(v[k], dd)).join(', ') + '}'; } catch (e) { return String(v); }
+  }
+  function eq(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') return (a !== a && b !== b) || Math.abs(a - b) < 1e-9;
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => eq(x, b[i]));
+    if (a instanceof Map && b instanceof Map) return a.size === b.size && [...a].every(([k, v]) => b.has(k) && eq(v, b.get(k)));
+    return a === b;
+  }
+  const logs = [];
+  const put = k => (...a) => { if (logs.length < 300) logs.push({ k, t: a.map(x => fmt(x, -1)).join(' ') }); };
+  const con = { log: put('log'), info: put('log'), debug: put('log'), table: put('log'), warn: put('warn'), error: put('err') };
+  const alert = m => put('alert')(String(m));
+  const prompt = () => { throw new Error('PROMPT'); };
+  const tests = d.tests || [];
+  let res = [], err = null;
+  try {
+    const src = 'return (function () {\n' + d.code + '\n;return [' + tests.map(t => '() => (' + t.e + '\n)').join(',') + '];\n})();';
+    const fns = new Function('console', 'alert', 'prompt', src)(con, alert, prompt);
+    res = fns.map((f, i) => {
+      const x = tests[i].x;
+      try {
+        const v = f(), ok = eq(v, x);
+        let note = '';
+        if (!ok && v === undefined) note = 'Funkcja nic nie zwraca. Brakuje return?';
+        else if (!ok && typeof v === 'string' && typeof x === 'number' && v.trim() !== '' && Number(v) === x) note = 'Zwracasz napis, a ma być liczba. Użyj Number().';
+        return { ok, got: fmt(v, 0), exp: fmt(x, 0), note };
+      } catch (e) { return { ok: false, got: e.name + ': ' + e.message, exp: fmt(x, 0), err: true }; }
+    });
+  } catch (e) { err = { name: e.name || 'Error', msg: e.message || String(e) }; }
+  return { logs, res, err };
+}
+let WURL = null;
+function runJs(code, tests = []) {
+  return new Promise(resolve => {
+    let w;
+    try {
+      WURL = WURL || URL.createObjectURL(new Blob([sandboxRun.toString() + '\nonmessage = e => postMessage(sandboxRun(e.data));'], { type: 'text/javascript' }));
+      w = new Worker(WURL);
+    } catch (e) { return resolve(sandboxRun({ code, tests })); }
+    const t = setTimeout(() => { w.terminate(); resolve({ logs: [], res: [], err: { name: 'Timeout', msg: '' } }); }, 2500);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); resolve(e.data); };
+    w.onerror = e => { e.preventDefault(); clearTimeout(t); w.terminate(); resolve({ logs: [], res: [], err: { name: 'Error', msg: e.message || 'nieznany błąd' } }); };
+    w.postMessage({ code, tests });
+  });
+}
+function plErr(e) {
+  const m = e.msg || '';
+  let x;
+  if (e.name === 'Timeout') return 'Kod działał ponad 2 sekundy i został zatrzymany. Sprawdź warunek pętli, może jest nieskończona.';
+  if (m === 'PROMPT') return 'prompt() nie działa w tym edytorze. Przekaż dane jako argument funkcji.';
+  if ((x = m.match(/^(document|window) is not defined/))) return 'Tu nie ma strony (' + x[1] + '). Zwracaj wynik przez return albo wypisz go console.log().';
+  if ((x = m.match(/^(.+) is not defined$/))) return `Nie znam nazwy „${x[1]}”. Literówka albo brak definicji (wielkość liter ma znaczenie).`;
+  if ((x = m.match(/^Cannot access '(.+)' before initialization/))) return `Używasz „${x[1]}”, zanim powstała. Funkcji w const nie można wywołać przed jej zapisem.`;
+  if (/^Assignment to constant variable/.test(m)) return 'Przypisujesz nową wartość do stałej (const). Użyj let albo zmieniaj zawartość, a nie całą zmienną.';
+  if ((x = m.match(/^Identifier '(.+)' has already been declared/))) return `Nazwa „${x[1]}” jest już zadeklarowana. Usuń drugie const/let/function.`;
+  if ((x = m.match(/^(.+) is not a function/))) return `„${x[1]}” nie jest funkcją. Sprawdź nazwę metody i czy działasz na właściwym typie (np. tablica a tekst).`;
+  if ((x = m.match(/^(.+) is not a constructor/))) return `„${x[1]}” nie jest konstruktorem: nie używa się z nim new.`;
+  if ((x = m.match(/^Cannot read properties of (undefined|null) \(reading '(.+)'\)/))) return `Próbujesz odczytać „${x[2]}” z ${x[1]}. Zmienna nie ma wartości: zły indeks albo funkcja nic nie zwróciła?`;
+  if (/^Invalid or unexpected token/.test(m)) return 'Niepoprawny znak w kodzie. Częsty powód: cudzysłowy drukarskie „ ” z Worda zamiast " ".';
+  if (/^Unexpected end of input/.test(m)) return 'Kod urywa się. Brakuje zamykającego nawiasu } lub ).';
+  if ((x = m.match(/^Unexpected token '?(.+?)'?$/))) return `Błąd składni przy „${x[1]}”. Sprawdź nawiasy, przecinki i średniki obok.`;
+  if (/^Unexpected identifier/.test(m)) return 'Błąd składni: nazwa w nieoczekiwanym miejscu. Brakuje przecinka, operatora lub nawiasu?';
+  if (/^missing \) after argument list/.test(m)) return 'Brakuje nawiasu ) na końcu wywołania (albo przecinka między argumentami).';
+  if (/^Invalid regular expression/.test(m)) return 'Niepoprawne wyrażenie regularne: ' + m.replace(/^Invalid regular expression: /, '');
+  if (/^Maximum call stack/.test(m)) return 'Za dużo wywołań. Rekurencja nie ma warunku stopu?';
+  if (/^Invalid array length/.test(m)) return 'Niepoprawna długość tablicy (ujemna albo ułamkowa).';
+  return e.name + ': ' + m;
+}
+function consHtml(r, emptyMsg = 'Brak wyniku w konsoli. Użyj console.log(), by coś wypisać.') {
+  let h = r.logs.map(l => `<div class="${l.k}">${esc(l.t)}</div>`).join('');
+  if (r.err) h += `<div class="err">${esc(plErr(r.err))}</div>`;
+  return h || `<div class="none">${esc(emptyMsg)}</div>`;
+}
+function codeBlock(src, run = true) {
+  return `<div class="code"><pre>${hl(src)}</pre>${run ? '<div class="bar"><button class="btn sm tint" data-run>Uruchom</button></div><div class="cons" aria-live="polite"></div>' : ''}</div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-run]'); if (!b) return;
+  const box = b.closest('.code'), out = box.querySelector('.cons');
+  b.disabled = true;
+  const r = await runJs(box.querySelector('pre').textContent);
+  out.innerHTML = consHtml(r); b.disabled = false; b.textContent = 'Uruchom ponownie';
+});
+
+/* ---------- regex helpers ---------- */
+const PL_UP = 'ĄĆĘŁŃÓŚŹŻ', PL_LO = 'ąćęłńóśźż';
+function parseLiteral(s) {
+  const m = s.trim().match(/^\/([\s\S]*)\/([a-z]*)$/);
+  return m ? { src: m[1], flags: m[2], slashes: true } : { src: s.trim(), flags: '', slashes: false };
+}
+function plRegexErr(m) {
+  const map = [[/Unterminated character class/, 'nie zamknięty nawias [ ]'], [/Unterminated group/, 'nie zamknięty nawias ( )'], [/Unmatched '\)'/, 'nadmiarowy nawias )'],
+    [/Nothing to repeat/, 'kwantyfikator ( ? + * {…} ) nie ma czego powtarzać'], [/Invalid escape/, 'niepoprawna sekwencja z \\ (w trybie u nie można zabezpieczać zwykłych liter)'],
+    [/Invalid property name/, 'nieznana właściwość w \\p{…}'], [/numbers out of order/, 'kwantyfikator {od,do}: od jest większe niż do'], [/Range out of order/, 'zakres w [ ] od tyłu, np. [z-a]'],
+    [/Invalid flags|Invalid regular expression flags/, 'niepoprawna flaga'], [/Lone quantifier/, 'samotny nawias { lub }'], [/\\ at end of pattern/, 'wzorzec kończy się znakiem \\']];
+  for (const [re, t] of map) if (re.test(m)) return t;
+  return m.replace(/^Invalid regular expression: /, '');
+}
+function makeRe(src, flags) {
+  try { return { re: new RegExp(src, flags) }; } catch (e) { return { error: plRegexErr(e.message) }; }
+}
+// all match spans [index, length] — like match() with g, or only the first without g
+function spans(re, text, all) {
+  const r = new RegExp(re.source, re.flags.replace('g', '') + 'g'), out = [];
+  let m;
+  while ((m = r.exec(text)) && out.length < 500) {
+    out.push([m.index, m[0].length]);
+    if (!all) break;
+    if (m[0].length === 0) r.lastIndex++;
+  }
+  return out;
+}
+function markHtml(text, sp) {
+  let h = '', last = 0;
+  sp.forEach(([i, n], k) => {
+    h += esc(text.slice(last, i)) + (n ? `<mark class="m${k % 2}">${esc(text.slice(i, i + n))}</mark>` : '<mark class="z"></mark>');
+    last = i + n;
+  });
+  return h + esc(text.slice(last));
+}
+const ESCDESC = { d: 'dowolna cyfra 0–9', D: 'dowolny znak oprócz cyfry', w: 'litera łacińska, cyfra lub _ (bez polskich liter)', W: 'wszystko oprócz liter, cyfr i _', s: 'biały znak: spacja, tabulacja, nowy wiersz', S: 'dowolny znak oprócz białego', b: 'granica słowa (tylko litery łacińskie)', B: 'miejsce, które nie jest granicą słowa', n: 'nowy wiersz', t: 'tabulacja' };
+const descClass = body => {
+  const parts = []; let i = 0;
+  while (i < body.length) {
+    let c = body[i];
+    if (c === '\\') { const n = body[i + 1]; parts.push(ESCDESC[n] ? ESCDESC[n].split(':')[0].replace(/ \(.*/, '') : '„' + n + '”'); i += 2; continue; }
+    if (body[i + 1] === '-' && body[i + 2] && body[i + 2] !== ']') { parts.push(c + '–' + body[i + 2]); i += 3; continue; }
+    parts.push(c === ' ' ? 'spacja' : c); i++;
+  }
+  return parts.join(', ');
+};
+function explainRe(src) {
+  const out = []; let i = 0;
+  const isQ = c => c === '?' || c === '+' || c === '*' || c === '{';
+  while (i < src.length) {
+    const c = src[i], rest = src.slice(i);
+    let m;
+    if (c === '\\') {
+      if ((m = rest.match(/^\\([pP])\{([^}]*)\}/))) { out.push([m[0], m[1] === 'p' ? (m[2] === 'L' ? 'dowolna litera, także polska (wymaga flagi u)' : 'znak z kategorii Unicode ' + m[2] + ' (flaga u)') : 'znak SPOZA kategorii ' + m[2]]); i += m[0].length; continue; }
+      const n = src[i + 1];
+      if (n === undefined) { out.push(['\\', 'samotny \\ na końcu — błąd']); i++; continue; }
+      out.push(['\\' + n, ESCDESC[n] || (/[1-9]/.test(n) ? 'to samo, co złapała grupa nr ' + n : `znak „${n}” dosłownie (\\ wyłącza specjalne znaczenie)`)]); i += 2; continue;
+    }
+    if (c === '[') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== ']') j += src[j] === '\\' ? 2 : 1;
+      const raw = src.slice(i, j + 1), neg = src[i + 1] === '^', body = src.slice(i + (neg ? 2 : 1), j);
+      out.push([raw, (neg ? 'jeden znak SPOZA: ' : 'jeden znak spośród: ') + descClass(body)]); i = j + 1; continue;
+    }
+    if ((m = rest.match(/^\{(\d+)(,(\d*))?\}/))) {
+      const [, a, comma, b] = m;
+      out.push([m[0], !comma ? `poprzedni element dokładnie ${a} ${plural(+a, 'raz', 'razy', 'razy')}` : b === '' ? `poprzedni element ${a} lub więcej razy` : `poprzedni element od ${a} do ${b} razy`]);
+      i += m[0].length; continue;
+    }
+    if (c === '?' || c === '+' || c === '*') {
+      const prev = out[out.length - 1];
+      if (c === '?' && prev && prev.q) { out.push(['?', 'leniwie: jak najmniej powtórzeń']); i++; continue; }
+      const d = { '?': 'poprzedni element 0 lub 1 raz (opcjonalny)', '+': 'poprzedni element 1 lub więcej razy', '*': 'poprzedni element 0 lub więcej razy' }[c];
+      out.push(Object.assign([c, d], { q: 1 })); i++; continue;
+    }
+    if (c === '(') { const nc = rest.startsWith('(?:'); out.push([nc ? '(?:' : '(', nc ? 'początek grupy (bez zapamiętywania)' : 'początek grupy: kilka znaków jako całość']); i += nc ? 3 : 1; continue; }
+    if (c === ')') { out.push([')', 'koniec grupy']); i++; continue; }
+    if (c === '^') { out.push(['^', 'początek tekstu']); i++; continue; }
+    if (c === '$') { out.push(['$', 'koniec tekstu']); i++; continue; }
+    if (c === '|') { out.push(['|', 'albo: lewa strona LUB prawa strona']); i++; continue; }
+    if (c === '.') { out.push(['.', 'dowolny znak (oprócz nowego wiersza)']); i++; continue; }
+    // literal run; the last char stays alone when a quantifier follows it
+    let j = i;
+    while (j < src.length && !'\\[](){}?+*^$|.'.includes(src[j])) j++;
+    if (j === i) { out.push([c, `znak „${c}”`]); i++; continue; }
+    let lit = src.slice(i, j);
+    if (isQ(src[j]) && lit.length > 1) { out.push([lit.slice(0, -1), `tekst „${lit.slice(0, -1)}” dosłownie`]); lit = lit.slice(-1); }
+    out.push([lit, lit.length === 1 ? (lit === ' ' ? 'spacja' : `znak „${lit}”`) : `tekst „${lit}” dosłownie`]);
+    i = j;
+  }
+  return out;
+}
+function explainHtml(src) {
+  if (!src) return '<p class="muted" style="margin:0">Wpisz wzorzec, a tu pojawi się jego rozbiór na części.</p>';
+  return explainRe(src).map(([t, d]) => `<div class="tok"><code>${esc(t)}</code><span>${esc(d)}</span></div>`).join('');
+}
+
+/* ---------- data: metacharacters ---------- */
+const META = [
+  ['.', 'dowolny znak (oprócz nowego wiersza)', 'm.m.', ['mama', 'mam$'], ['mma']],
+  [R`\d`, 'dowolna cyfra', R`\d\d`, ['12', 'rok 2024'], ['ma', '1a']],
+  [R`\D`, 'dowolny znak oprócz cyfry', R`\D\D`, ['Zz', '@w'], ['1w', '12']],
+  [R`\w`, 'litera łacińska, cyfra lub _ (bez polskich)', R`\w\w\w`, ['A1_', 'kot'], ['a-b', 'żół']],
+  [R`\W`, 'wszystko oprócz liter, cyfr i _', R`\W\W`, ['$=', '!?'], ['B1']],
+  [R`\s`, 'biały znak: spacja, tabulacja, nowy wiersz', R`a\sb`, ['a b'], ['ab']],
+  [R`\S`, 'dowolny znak oprócz białego', R`\S\S`, ['ab'], ['a b']],
+  ['^', 'początek tekstu', '^Kr', ['Kraków'], ['w Krakowie']],
+  ['$', 'koniec tekstu', 'ów$', ['Kraków'], ['Krakowie']],
+  [R`\b`, 'granica słowa (tylko litery łacińskie)', R`\bkot\b`, ['mój kot śpi'], ['kotlet', 'szkoty']],
+  ['[ ]', 'jeden znak spośród podanych', '[aeiouy]', ['a', 'kot'], ['brr']],
+  ['[a-z]', 'zakres znaków', '[a-z]', ['k'], ['1', 'Z']],
+  ['[^ ]', 'jeden znak spoza podanych (wystarczy jeden taki)', '[^0-9]', ['a', '1a'], ['7', '2024']],
+  ['|', 'alternatywa: jedno albo drugie', 'kot|pies', ['kot', 'pies', 'kotek'], ['kura']],
+  ['( )', 'grupa: kilka znaków jako całość', '(ha)+', ['ha', 'haha'], ['ah', 'h']],
+  ['?', '0 lub 1 raz poprzedni znak (grupa)', 'ro?uter', ['router', 'ruter'], ['roouter']],
+  ['+', '1 lub więcej razy', 'go+d', ['god', 'good'], ['gd']],
+  ['*', '0 lub więcej razy', '(ma)*ta', ['ta', 'mata', 'mamata'], ['mat', 'at']],
+  ['{5}', 'dokładnie 5 razy', 'hur{5}a', ['hurrrrra'], ['hura', 'hurrrrrra']],
+  ['{2,}', '2 lub więcej razy', R`\d{2,}`, ['12', '2024'], ['7', 'a']],
+  ['{2,5}', 'od 2 do 5 razy (górny limit działa z ^ i $)', '^(ha){2,5}$', ['haha', 'hahahaha'], ['ha', 'hahahahahaha']],
+  ['\\', 'kasuje specjalne znaczenie następnego znaku', R`\.`, ['a.b'], ['ab']]
+];
+
+/* ---------- data: lab presets ---------- */
+const NAZW = R`^[A-Z${PL_UP}][a-z${PL_LO}]+(-[A-Z${PL_UP}][a-z${PL_LO}]+)?$`;
+const PRESETS = [
+  { n: 'PESEL', p: R`^\d{11}$`, f: '', mode: 'lines', text: '44051401458\n4405140145\n440514014589\nabc44051401458' },
+  { n: 'Kod pocztowy', p: R`^\d{2}-\d{3}$`, f: '', mode: 'lines', text: '31-526\n31526\n3-1526\nkod 31-526' },
+  { n: 'Nazwisko', p: NAZW, f: '', mode: 'lines', text: 'Nowak\nŁoś\nNowak-Kowalska\nnowak\nN\nNowak-\nNowak-kowalska' },
+  { n: 'Imię i nazwisko', p: R`^\p{L}{2,}\s+\p{L}{2,}$`, f: 'u', mode: 'lines', text: 'Jan Kowalski\nŁucja   Żak\nJan\nJanKowalski' },
+  { n: 'E-mail', p: R`^[\w.-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$`, f: 'i', mode: 'lines', text: 'jan_kowalski@gmail.com\na.nowak@zse.krakow.pl\njan@@wp.pl\njan@wp\njan.wp.pl' },
+  { n: 'Telefon', p: R`^(\+48 ?)?(\d{9}|\d{3} \d{3} \d{3}|\d{3}-\d{3}-\d{3})$`, f: '', mode: 'lines', text: '123456789\n123 456 789\n123-456-789\n+48 123 456 789\n12345678\n+49 123456789' },
+  { n: 'Kolor hex', p: R`^#([0-9a-f]{3}|[0-9a-f]{6})$`, f: 'i', mode: 'lines', text: '#fff\n#1A2B3C\nfff\n#ffff\n#12345g' },
+  { n: 'Plik graficzny', p: R`\S+\.(gif|png|jpe?g|webp)$`, f: 'i', mode: 'lines', text: 'kot.gif\nWAKACJE.JPG\nfoto.jpeg\nkot.gifx\ndokument.pdf' },
+  { n: 'Liczby w tekście', p: R`\d+`, f: 'g', mode: 'text', text: 'Zamówienie 12 sztuk, cena 349 zł, rabat 5%.', rep: '#' },
+  { n: 'Wielokrotne spacje', p: R`\s+`, f: 'g', mode: 'text', text: 'Lubię   js,  bo JS  jest   fajny', rep: ' ' },
+  { n: 'js → JavaScript', p: 'js', f: 'gi', mode: 'text', text: 'Lubię js, bo JS jest fajny', rep: 'JavaScript' }
+];
+
+/* ---------- data: stage steppers ---------- */
+const STAGES = {
+  pesel: { name: 'PESEL', samples: [['44051401458', 1], ['4405140145', 0], ['440514014589', 0], ['abc44051401458', 0]], st: [
+    [R`/\d\d\d\d\d\d\d\d\d\d\d/`, 'Cyfra to \\d, powtarzamy ją 11 razy. Bez spacji: spacja też jest znakiem. Ale 12 cyfr i „abc…” też przechodzą: wystarczy 11 cyfr gdziekolwiek.'],
+    [R`/^\d\d\d\d\d\d\d\d\d\d\d$/`, 'Dodajemy ^ i $: tekst ma się zaczynać pierwszą cyfrą i kończyć jedenastą. Teraz jest dobrze.'],
+    [R`/^\d{11}$/`, 'Ten sam wzorzec krócej: {11} znaczy „11 razy”. Regex sprawdza tylko format, a nie cyfrę kontrolną.']] },
+  nazw: { name: 'Nazwisko', samples: [['Nowak', 1], ['Łoś', 1], ['Nowak-Kowalska', 1], ['nowak', 0], ['N', 0], ['Nowak-', 0], ['Nowak-kowalska', 0], ['K2', 0]], st: [
+    ['/[a-z]/', 'Wzorzec musi zawierać małą literę. \\w odpada, bo przepuszcza cyfry i _.'],
+    ['/[a-zA-Z]/', 'Mała lub wielka litera. Na razie wystarczy jedna litera gdziekolwiek.'],
+    ['/[a-zA-Z]{2,}/', 'Co najmniej dwie litery pod rząd.'],
+    ['/^[a-zA-Z]{2,}$/', 'Cały tekst z liter: ^ i $. Ale „Łoś” odpada, bo Ł nie jest w zakresie.'],
+    [`/^[a-zA-Z${PL_LO}${PL_UP}]{2,}$/`, 'Dopisujemy polskie litery: „Łoś” przechodzi. Ale „nowak” z małej litery też, a „Nowak-Kowalska” odpada przez myślnik.'],
+    [`/^[A-Z${PL_UP}][a-z${PL_LO}]+$/`, 'Dla chętnych: jedna wielka litera, potem co najmniej jedna mała (+). Tylko że „Nowak-Kowalska” odpada.'],
+    [`/${NAZW}/`, 'Drugi człon: myślnik + wielka + małe, w nawiasie ( ) i z ? — może wystąpić 0 lub 1 raz. Gotowe.']] },
+  gif: { name: 'Plik graficzny', samples: [['kot.gif', 1], ['KOT.GIF', 1], ['zdjęcie.jpeg', 1], ['gif', 0], ['kot.gifx', 0], ['.gif', 0], ['kotgif', 0]], st: [
+    ['/gif/', 'Szukamy członu gif. Przechodzi samo „gif” i „kotgif”, a nie przechodzi „KOT.GIF”.'],
+    ['/gif/i', 'Flaga i: wielkość liter bez znaczenia.'],
+    [R`/\.gif/i`, 'Kropka dosłownie: \\. (sama . to dowolny znak, więc „kotgif” by przeszło przy /.gif/).'],
+    [R`/\S+\.gif/i`, 'Przed .gif co najmniej jeden znak, który nie jest biały: \\S+.'],
+    [R`/\S+\.gif$/i`, '.gif ma być na końcu: $. Odpada „kot.gifx”.'],
+    [R`/\S+\.(gif|png|jpe?g|webp)$/i`, 'Inne formaty: grupa ( ), alternatywa | i jpe?g (jpg albo jpeg).']] }
+};
+
+/* ---------- TEORIA ---------- */
+function initTheory() {
+  $$('pre.js').forEach(p => { const d = document.createElement('div'); d.innerHTML = codeBlock(p.textContent, !p.hasAttribute('data-norun')); p.replaceWith(d.firstChild); });
+  $$('pre.js-static').forEach(p => { p.innerHTML = hl(p.textContent); });
+  const panes = $$('#v-teoria [data-pane]');
+  segInit($('#th-seg'), k => panes.forEach(p => p.hidden = p.dataset.pane !== k), 're');
+  // metacharacter table
+  $('#meta-table').innerHTML = '<div class="tbl"><table><thead><tr><th>Znak</th><th>Znaczenie</th><th>Przykład</th><th>Pasuje</th><th>Nie pasuje</th><th></th></tr></thead><tbody>' +
+    META.map(([t, d, ex, y, n], i) => `<tr><td class="m"><b>${esc(t)}</b></td><td>${esc(d)}</td><td class="m">${esc(ex)}</td><td class="m">${y.map(esc).join(', ')}</td><td class="m">${n.map(esc).join(', ')}</td><td><button class="btn sm tint" data-meta="${i}">Wypróbuj</button></td></tr>`).join('') + '</tbody></table></div>';
+  $('#meta-table').addEventListener('click', e => {
+    const b = e.target.closest('[data-meta]'); if (!b) return;
+    const [, , ex, y, n] = META[+b.dataset.meta];
+    labPending = { p: ex, f: '', mode: 'lines', text: [...y, ...n].join('\n') };
+    location.hash = '#lab/regex';
+  });
+  $$('[data-golab]').forEach(b => b.addEventListener('click', () => { location.hash = '#lab/' + b.dataset.golab; }));
+  // stage steppers
+  const box = $('#stage-box');
+  const show = (key, idx) => {
+    const S = STAGES[key], [lit, note] = S.st[idx], { src, flags } = parseLiteral(lit), re = new RegExp(src, flags);
+    const rows = S.samples.map(([s, want]) => {
+      const ok = re.test(s), good = ok === !!want;
+      return `<div class="ln ${good ? '' : 'bad'}"><span class="s ${ok ? 'yes' : 'no'}" aria-label="${ok ? 'pasuje' : 'nie pasuje'}">${ok ? '✓' : '✗'}</span><span class="v">${markHtml(s, ok ? spans(re, s, false) : [])}</span><span class="x">${want ? 'powinno pasować' : 'nie powinno'}</span></div>`;
+    }).join('');
+    const bad = S.samples.filter(([s, want]) => new RegExp(src, flags).test(s) !== !!want).length;
+    box.innerHTML = `<div class="chips" role="group" aria-label="Etap">${S.st.map((_, i) => `<button class="chip" data-st="${i}" aria-pressed="${i === idx}">Etap ${i + 1}</button>`).join('')}</div>
+      <div class="stage-code">${esc(lit)}</div><p>${esc(note)}</p>
+      <div class="lines">${rows}</div>
+      <p class="foot">${bad ? `${bad} ${plural(bad, 'tekst sprawdzany jest', 'teksty sprawdzane są', 'tekstów sprawdzanych jest')} jeszcze źle (podświetlone na czerwono).` : 'Wszystkie teksty sprawdzane są dobrze.'}</p>`;
+    box.dataset.key = key;
+  };
+  $('#stage-seg').innerHTML = Object.entries(STAGES).map(([k, v]) => `<button data-seg="${k}">${v.name}</button>`).join('');
+  segInit($('#stage-seg'), k => show(k, 0), 'pesel');
+  box.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) show(box.dataset.key, +b.dataset.st); });
+  // pattern form demo
+  const di = $('#demo-in'), dm = $('#demo-msg');
+  di.addEventListener('input', () => { dm.textContent = !di.value ? 'Wpisz coś, a ramka zmieni kolor.' : di.validity.valid ? '✓ Pasuje do pattern: formularz by się wysłał.' : '✗ Nie pasuje: przeglądarka zablokowałaby wysłanie.'; });
+}
+
+/* ---------- LAB: regex tester ---------- */
+let labPending = null;
+const RX_KEYS = ['^', '$', R`\d`, R`\w`, R`\s`, '.', R`\.`, '[ ]', '[a-z]', '[^ ]', '( )', '|', '?', '+', '*', '{ }', '{2,}', R`\p{L}`, '-', '@'];
+const RX = { mode: 'lines', flags: new Set() };
+function initRegexLab() {
+  const P = $('#rx-p'), T = $('#rx-t'), Rp = $('#rx-r');
+  $('#rx-keys').innerHTML = RX_KEYS.map(k => `<button class="chip" data-ins="${esc(k)}">${esc(k)}</button>`).join('');
+  $('#rx-keys').addEventListener('mousedown', e => e.preventDefault());
+  $('#rx-keys').addEventListener('click', e => {
+    const b = e.target.closest('[data-ins]'); if (!b) return;
+    const k = b.dataset.ins, s = P.selectionStart ?? P.value.length, en = P.selectionEnd ?? s;
+    const pair = { '[ ]': ['[', ']'], '[^ ]': ['[^', ']'], '( )': ['(', ')'], '{ }': ['{', '}'] }[k];
+    if (pair) { const sel = P.value.slice(s, en); P.setRangeText(pair[0] + sel + pair[1], s, en, 'end'); P.selectionStart = P.selectionEnd = s + pair[0].length + sel.length; }
+    else P.setRangeText(k, s, en, 'end');
+    P.focus(); update();
+  });
+  $('#rx-presets').innerHTML = PRESETS.map((p, i) => `<button class="chip fx" data-pre="${i}">${esc(p.n)}</button>`).join('');
+  $('#rx-presets').addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (b) load(PRESETS[+b.dataset.pre]); });
+  $$('.flag').forEach(b => b.addEventListener('click', () => { const f = b.dataset.f; RX.flags.has(f) ? RX.flags.delete(f) : RX.flags.add(f); update(); }));
+  const setMode = segInit($('#rx-mode'), m => { RX.mode = m; update(); }, 'lines');
+  P.addEventListener('input', () => {
+    const v = P.value, lit = v.match(/^\/([\s\S]+)\/([dgimsuy]*)$/);   // pasted /…/flags
+    if (lit) { P.value = lit[1]; RX.flags = new Set(lit[2]); }
+    update();
+  });
+  T.addEventListener('input', update); Rp.addEventListener('input', update);
+  function load(p) { P.value = p.p; RX.flags = new Set(p.f); T.value = p.text; Rp.value = p.rep ?? ''; setMode(p.mode); }
+  RX.load = load;
+  function update() {
+    const fl = [...'giu'].filter(f => RX.flags.has(f)).join('');
+    $('#rx-fl').textContent = fl;
+    $$('.flag').forEach(b => b.setAttribute('aria-pressed', RX.flags.has(b.dataset.f)));
+    $('#rx-t-l').textContent = RX.mode === 'lines' ? 'Teksty do sprawdzenia, każdy w osobnej linii' : 'Tekst, w którym szukamy';
+    $('#rx-rep').hidden = RX.mode !== 'text';
+    $('#rx-explain').innerHTML = explainHtml(P.value);
+    const out = $('#rx-out'), err = $('#rx-err');
+    if (!P.value) { err.innerHTML = ''; out.innerHTML = ''; $('#rx-r-out').textContent = T.value; return; }
+    const { re, error } = makeRe(P.value, fl);
+    if (error) { err.innerHTML = `<div class="fb bad"><strong>Błąd we wzorcu</strong>${esc(error)}</div>`; out.innerHTML = ''; return; }
+    err.innerHTML = /\\p\{/.test(P.value) && !fl.includes('u') ? '<div class="fb info"><strong>Brakuje flagi u</strong>Bez niej \\p{L} nie znaczy „litera”, tylko dosłownie „p{L}”.</div>' : '';
+    if (RX.mode === 'lines') {
+      const lines = T.value.split('\n');
+      const rows = lines.map(l => { const sp = spans(re, l, false), ok = sp.length > 0; return `<div class="ln"><span class="s ${ok ? 'yes' : 'no'}" aria-label="${ok ? 'pasuje' : 'nie pasuje'}">${ok ? '✓' : '✗'}</span><span class="v">${l ? markHtml(l, sp) : '<span class="muted">(pusta linia)</span>'}</span></div>`; });
+      const n = lines.filter(l => re.test(l) && (re.lastIndex = 0, true)).length;
+      out.innerHTML = `<p class="foot" style="margin:0 16px 6px">${esc(`/${P.value}/${fl}.test(…)`)} · pasuje ${n} z ${lines.length}</p><div class="lines">${rows.join('')}</div>`;
+    } else {
+      const sp = spans(re, T.value, fl.includes('g')), m = T.value.match(re);
+      const show = m === null ? 'null' : '[' + [...m].map(x => x === undefined ? 'undefined' : JSON.stringify(x)).join(', ') + ']';
+      out.innerHTML = `<div class="textout">${markHtml(T.value, sp) || '<span class="muted">(pusty tekst)</span>'}</div>
+        <div class="tbl"><table><tbody>
+        <tr><td class="m">tekst.match(${esc('/' + P.value + '/' + fl)})</td><td class="m">${esc(show)}${m && !fl.includes('g') && m.length > 1 ? ' <span class="foot">(bez g: dopasowanie + grupy)</span>' : ''}</td></tr>
+        <tr><td class="m">tekst.search(…)</td><td class="m">${T.value.search(re)}</td></tr>
+        <tr><td class="m">wzorzec.test(tekst)</td><td class="m">${new RegExp(re.source, fl.replace('g', '')).test(T.value)}</td></tr></tbody></table></div>`;
+      $('#rx-r-out').innerHTML = `<span class="foot" style="font-family:var(--font)">tekst.replace(…, ${esc(JSON.stringify(Rp.value))}) →</span>\n` + esc(T.value.replace(re, Rp.value));
+    }
+  }
+  load(PRESETS[0]);
+}
+
+/* ---------- LAB: array ---------- */
+const ARR = { a: [], prev: [] };
+const START = { 'dni': ['Pn', 'Wt', 'Sr'], 'liczby': [10, 9, 100, 25], 'litery': ['a', 'b', 'c', 'd', 'e'], 'miasta': ['Łódź', 'Zakopane', 'Kraków'] };
+const lit = v => typeof v === 'string' ? JSON.stringify(v) : String(v);
+const fmtVal = v => v === undefined ? 'undefined' : Array.isArray(v) ? '[' + v.map(lit).join(', ') + ']' : lit(v);
+const OPS = [
+  { l: 'push(w)', c: (w) => `push(${lit(w)})`, f: (a, w) => a.push(w), mut: 1 },
+  { l: 'unshift(w)', c: (w) => `unshift(${lit(w)})`, f: (a, w) => a.unshift(w), mut: 1 },
+  { l: 'pop()', c: () => 'pop()', f: a => a.pop(), mut: 1 },
+  { l: 'shift()', c: () => 'shift()', f: a => a.shift(), mut: 1 },
+  { l: 'sort()', c: () => 'sort()', f: a => (a.sort(), 'ta sama tablica'), mut: 1 },
+  { l: 'sort((a,b)=>a-b)', c: () => 'sort((a, b) => a - b)', f: a => (a.sort((x, y) => x - y), 'ta sama tablica'), mut: 1 },
+  { l: 'sort(localeCompare)', c: () => 'sort((a, b) => a.localeCompare(b, "pl"))', f: a => (a.sort((x, y) => String(x).localeCompare(String(y), 'pl')), 'ta sama tablica'), mut: 1 },
+  { l: 'reverse()', c: () => 'reverse()', f: a => (a.reverse(), 'ta sama tablica'), mut: 1 },
+  { l: 'splice(od, ile)', c: (w, o, n) => `splice(${o}, ${n})`, f: (a, w, o, n) => a.splice(o, n), mut: 1 },
+  { l: 'splice(od, 0, w)', c: (w, o) => `splice(${o}, 0, ${lit(w)})`, f: (a, w, o) => a.splice(o, 0, w), mut: 1 },
+  { l: 'slice(od, do)', c: (w, o, n) => `slice(${o}, ${n})`, f: (a, w, o, n) => a.slice(o, n) },
+  { l: 'indexOf(w)', c: (w) => `indexOf(${lit(w)})`, f: (a, w) => a.indexOf(w) },
+  { l: 'includes(w)', c: (w) => `includes(${lit(w)})`, f: (a, w) => a.includes(w) },
+  { l: 'join(", ")', c: () => 'join(", ")', f: a => a.join(', ') },
+  { l: 'at(-1)', c: () => 'at(-1)', f: a => a.at(-1) },
+  { l: 'length', c: () => 'length', f: a => a.length, prop: 1 }
+];
+const SCEN = [['shift()', 2], ['pop()', 2], ['unshift("Nd")', 1, 'Nd'], ['push("Cz", "Pn")', -1], ['sort()', 4], ['reverse()', 7]];
+let scen = 0;
+function drawArr(changed = new Set(), added = new Set()) {
+  const a = ARR.a;
+  $('#arr-cells').innerHTML = a.length ? a.map((v, i) => `<div class="cell ${changed.has(i) ? 'hot' : ''} ${added.has(i) ? 'new' : ''}"><b>${esc(lit(v))}</b><i>${i}</i></div>`).join('') : '<p class="empty">[] — pusta tablica</p>';
+  $('#arr-len').textContent = `length: ${a.length}`;
+}
+function applyOp(code, fn, mut) {
+  const before = ARR.a.slice(), ret = fn(ARR.a);
+  const changed = new Set(), added = new Set();
+  ARR.a.forEach((v, i) => { if (i >= before.length) added.add(i); if (before[i] !== v) changed.add(i); });
+  drawArr(changed, added);
+  const r = typeof ret === 'string' && ret === 'ta sama tablica' ? '<span class="muted">tę samą (zmienioną) tablicę</span>' : esc(fmtVal(ret));
+  $('#arr-ret').innerHTML = `<span class="t-f">tab</span>.${esc(code)}<span class="badge ${mut ? 'mut' : 'pure'}">${mut ? 'zmienia tablicę' : 'nie zmienia tablicy'}</span><br><span class="muted">zwraca:</span> ${r}`;
+}
+function initArrayLab() {
+  const num = v => /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : v;
+  $('#arr-ops').innerHTML = OPS.map((o, i) => `<button class="chip" data-op="${i}">${esc(o.l)}</button>`).join('');
+  $('#arr-ops').addEventListener('click', e => {
+    const b = e.target.closest('[data-op]'); if (!b) return;
+    const o = OPS[+b.dataset.op], w = num($('#arr-v').value), od = parseInt($('#arr-a').value, 10) || 0, n = parseInt($('#arr-b').value, 10) || 0;
+    applyOp(o.c(w, od, n), a => o.f(a, w, od, n), o.mut);
+    scen = SCEN.length; scenInfo();
+  });
+  $('#arr-start').innerHTML = Object.entries(START).map(([k, v]) => `<button class="chip" data-start="${k}">${esc(fmtVal(v))}</button>`).join('');
+  $('#arr-start').addEventListener('click', e => {
+    const b = e.target.closest('[data-start]'); if (!b) return;
+    ARR.a = START[b.dataset.start].slice(); drawArr(); $('#arr-ret').textContent = 'Nowa tablica. Wybierz metodę.'; scen = SCEN.length; scenInfo();
+  });
+  $('#scen-next').addEventListener('click', () => {
+    if (scen >= SCEN.length) return resetScen();
+    const [code] = SCEN[scen];
+    const fns = [a => a.shift(), a => a.pop(), a => a.unshift('Nd'), a => a.push('Cz', 'Pn'), a => (a.sort(), 'ta sama tablica'), a => (a.reverse(), 'ta sama tablica')];
+    applyOp(code, fns[scen], 1); scen++; scenInfo();
+  });
+  $('#scen-reset').addEventListener('click', resetScen);
+  function resetScen() { ARR.a = ['Pn', 'Wt', 'Sr']; scen = 0; drawArr(); $('#arr-ret').textContent = 'Start: ["Pn", "Wt", "Sr"]. Dotknij „Następny krok”.'; scenInfo(); }
+  resetScen();
+}
+function scenInfo() {
+  const b = $('#scen-next');
+  if (scen >= SCEN.length) { $('#scen-info').textContent = scen === SCEN.length ? 'Koniec tabeli. Wynik: ["Wt", "Pn", "Nd", "Cz"], tak jak na karcie.' : ''; b.textContent = 'Jeszcze raz'; }
+  else { $('#scen-info').textContent = `Krok ${scen + 1} z ${SCEN.length}: tab.${SCEN[scen][0]}`; b.textContent = 'Następny krok'; }
+}
+
+/* ---------- LAB: math ---------- */
+const MFUN = [['floor', Math.floor, 'var(--c1)'], ['ceil', Math.ceil, 'var(--c2)'], ['round', Math.round, 'var(--c3)'], ['trunc', Math.trunc, 'var(--c4)']];
+const FORMULAS = [
+  { c: 'Math.floor(Math.random() * (max - min + 1)) + min', f: (mn, mx) => Math.floor(Math.random() * (mx - mn + 1)) + mn, ok: 1 },
+  { c: 'Math.round(Math.random() * (max - min)) + min', f: (mn, mx) => Math.round(Math.random() * (mx - mn)) + mn },
+  { c: 'Math.floor(Math.random() * (max - min)) + min', f: (mn, mx) => Math.floor(Math.random() * (mx - mn)) + mn },
+  { c: 'Math.ceil(Math.random() * (max - min)) + min', f: (mn, mx) => Math.ceil(Math.random() * (mx - mn)) + mn }
+];
+let formula = 0;
+function initMathLab() {
+  const X = $('#m-x');
+  $('#m-x-chips').innerHTML = [2.5, -2.5, 3.7, -3.7, 2.49, 4].map(v => `<button class="chip" data-x="${v}">${v}</button>`).join('');
+  $('#m-x-chips').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) { X.value = b.dataset.x; drawNl(); } });
+  X.addEventListener('input', drawNl);
+  function drawNl() {
+    const x = parseFloat(X.value);
+    if (!isFinite(x) || Math.abs(x) > 1e6) { $('#m-nl').innerHTML = ''; $('#m-tbl').innerHTML = '<table><tbody><tr><td>Wpisz liczbę.</td></tr></tbody></table>'; return; }
+    let lo = Math.floor(x) - 1, hi = Math.ceil(x) + 1;
+    if (hi - lo < 3) hi = lo + 3;
+    const L = 64, Rr = 328, px = v => L + (v - lo) / (hi - lo) * (Rr - L);
+    let s = `<line class="ax" x1="${L - 6}" y1="40" x2="${Rr + 6}" y2="40"/>`;
+    for (let v = lo; v <= hi; v++) s += `<line class="ax" x1="${px(v)}" y1="34" x2="${px(v)}" y2="46"/><text x="${px(v)}" y="60" text-anchor="middle">${v}</text>`;
+    s += `<circle cx="${px(x)}" cy="40" r="5" fill="var(--label)"/><text class="x" x="${px(x)}" y="24" text-anchor="middle">x = ${x}</text>`;
+    MFUN.forEach(([n, f, col], i) => {
+      const y = 82 + i * 22, v = f(x), a = px(x), b = px(v);
+      s += `<text x="0" y="${y + 4}" style="fill:${col};font-weight:700">${n}</text>`;
+      s += `<line x1="${px(lo)}" y1="${y}" x2="${px(hi)}" y2="${y}" stroke="var(--sep)" stroke-dasharray="2 4"/>`;
+      if (Math.abs(b - a) > 1) s += `<line x1="${a}" y1="${y}" x2="${b + (b > a ? -6 : 6)}" y2="${y}" stroke="${col}" stroke-width="2.5"/><path d="M${b} ${y} l${b > a ? -8 : 8} -5 v10z" fill="${col}"/>`;
+      s += `<circle cx="${b}" cy="${y}" r="4" fill="${col}"/><text x="${b}" y="${y - 7}" text-anchor="middle" style="fill:${col};font-weight:700">${v}</text>`;
+    });
+    $('#m-nl').innerHTML = s;
+    $('#m-tbl').innerHTML = '<table><tbody>' + [...MFUN.map(([n, f]) => [`Math.${n}(${x})`, f(x)]), [`Math.abs(${x})`, Math.abs(x)], [`(${x}).toFixed(1)`, JSON.stringify(x.toFixed(1)) + ' ← napis']]
+      .map(([c, v]) => `<tr><td class="m">${esc(c)}</td><td class="m"><b>${esc(String(v))}</b></td></tr>`).join('') + '</tbody></table>';
+  }
+  drawNl();
+  const F = $('#m-formulas');
+  F.innerHTML = FORMULAS.map((f, i) => `<button class="row" role="radio" data-fo="${i}"><span class="st" aria-hidden="true"></span><span class="t"><b style="font-family:var(--mono);font-size:.875rem;overflow-wrap:anywhere">${esc(f.c)}</b></span></button>`).join('');
+  const pick = i => { formula = i; $$('[data-fo]', F).forEach((b, j) => { b.setAttribute('aria-checked', j === i); b.querySelector('.st').className = 'st' + (j === i ? ' done' : ''); b.querySelector('.st').textContent = j === i ? '✓' : ''; }); };
+  F.addEventListener('click', e => { const b = e.target.closest('[data-fo]'); if (b) { pick(+b.dataset.fo); roll(); } });
+  pick(0);
+  $('#m-roll').addEventListener('click', roll);
+  function roll() {
+    let mn = parseInt($('#m-min').value, 10), mx = parseInt($('#m-max').value, 10);
+    const H = $('#m-hist');
+    if (!isFinite(mn) || !isFinite(mx) || mx < mn || mx - mn > 30) { H.innerHTML = '<div class="fb info">Podaj liczby całkowite, min ≤ max, a zakres najwyżej 30 wartości.</div>'; return; }
+    const N = 10000, cnt = new Map();
+    for (let v = mn; v <= mx; v++) cnt.set(v, 0);
+    const extra = new Map();
+    for (let i = 0; i < N; i++) { const v = FORMULAS[formula].f(mn, mx); cnt.has(v) ? cnt.set(v, cnt.get(v) + 1) : extra.set(v, (extra.get(v) || 0) + 1); }
+    const vals = [...cnt.values()], top = Math.max(...vals, 1), avg = N / cnt.size;
+    H.innerHTML = `<div class="hist" role="img" aria-label="Histogram wyników">${[...cnt].map(([v, c]) => `<div><small>${c}</small><i class="${c === 0 ? 'zero' : c < avg * 0.75 ? 'lo' : ''}" style="height:${Math.max(c / top * 100, c ? 1 : 0.5)}%"></i></div>`).join('')}</div>
+      <div class="hist-x">${[...cnt.keys()].map(v => `<span>${v}</span>`).join('')}</div>`;
+    const zero = [...cnt].filter(([, c]) => c === 0).map(([v]) => v), low = [...cnt].filter(([, c]) => c > 0 && c < avg * 0.75).map(([v]) => v);
+    let msg;
+    if (mn === mx) msg = '<div class="fb info"><strong>Zakres z jednej liczby</strong>Zawsze wypada ta sama liczba.</div>';
+    else if (zero.length) msg = `<div class="fb bad"><strong>✗ ${zero.join(', ')} nigdy nie wypada</strong>Wzór pomija ${zero.length > 1 ? 'te wartości' : 'tę wartość'}. Brakuje „+ 1” w nawiasie albo zły kierunek zaokrąglenia.</div>`;
+    else if (low.length) msg = `<div class="fb bad"><strong>✗ Nieuczciwe: ${low.join(' i ')} wypada${low.length > 1 ? 'ją' : ''} rzadziej</strong>Math.round() daje skrajnym liczbom tylko pół przedziału. Spójrz na pomarańczowe słupki.</div>`;
+    else msg = '<div class="fb ok"><strong>✓ Uczciwie</strong>Każda liczba wypada mniej więcej tak samo często (ok. ' + Math.round(avg) + ' razy). Małe różnice to zwykły przypadek.</div>';
+    if (extra.size) msg += `<div class="fb bad"><strong>Wypadły liczby spoza zakresu: ${[...extra.keys()].join(', ')}</strong></div>`;
+    H.insertAdjacentHTML('beforeend', msg);
+  }
+}
+function initLab() {
+  initRegexLab(); initArrayLab(); initMathLab();
+  const panes = $$('#v-lab [data-pane]');
+  LAB.set = segInit($('#lab-seg'), k => panes.forEach(p => p.hidden = p.dataset.pane !== k), 'regex');
+}
+const LAB = {};
+</script>
+
+<script>
+/* ---------- tasks ---------- */
+const GROUPS = { re: 'Wyrażenia regularne', tab: 'Tablice i Map', fn: 'Funkcje', math: 'Obiekt Math' };
+const MIES = `const MIESIACE = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
+  "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+const DNI = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+`;
+const ZAM = 'const zamowienia = new Map([["123a", 250], ["456b", 99], ["789c", 1200]]);\n';
+const PYT = `const pytania = [
+  ["Ile księżyców ma Ziemia?", 1],
+  ["Ile księżyców ma Mars?", 2],
+  ["Ile księżyców ma Wenus?", 0]
+];
+`;
+const fnStart = (sig, pre = '') => `${pre}function ${sig} {\n  \n}\n`;
+const TASKS = [
+  // ---- regex: pattern tasks
+  { id: 'r-pesel', g: 're', kind: 're', src: 'przykład 1', title: 'PESEL: 11 cyfr', text: 'Wzorzec ma przepuścić tylko tekst złożony z dokładnie 11 cyfr.',
+    yes: ['44051401458', '00000000000'], no: ['4405140145', '440514014589', '4405140145a', 'abc44051401458', ' 44051401458'], sol: R`/^\d{11}$/`,
+    hint: R`Cyfra to <code>\d</code>, powtórzenie <code>{11}</code>, a <code>^</code> i <code>$</code> pilnują, żeby nic nie stało przed ani za cyframi.` },
+  { id: 'r-kod', g: 're', kind: 're', src: 'zad. 1', title: 'Kod pocztowy', text: 'Polski kod pocztowy w formacie <b>00-000</b>, np. 31-526.',
+    yes: ['31-526', '00-950', '99-999'], no: ['31526', '3-1526', '31-5266', '31 526', 'ab-cde', 'kod 31-526'], sol: R`/^\d{2}-\d{3}$/`,
+    hint: R`Dwie cyfry <code>\d{2}</code>, myślnik, trzy cyfry. Myślnik poza nawiasem [ ] nie jest znakiem specjalnym.` },
+  { id: 'r-imie', g: 're', kind: 're', src: 'zad. 2', title: 'Imię w tekście', text: 'Sprawdź, czy w tekście pojawia się imię <b>Ola</b>, bez względu na wielkość liter. Imię może stać w dowolnym miejscu.',
+    yes: ['Ola ma kota', 'Dzisiaj OLA ma urodziny', 'to jest ola'], no: ['Ala ma kota', 'O-la', 'O l a'], sol: '/ola/i',
+    hint: R`Bez ^ i $, za to z flagą <code>i</code>. Dla chętnych: wzorzec z tekstu w zmiennej: <code>new RegExp(imie, "i")</code>. Uwaga: /ola/i pasuje też do „Kolano”. Całe słowo: <code>/\bola\b/i</code>.` },
+  { id: 'r-strauss', g: 're', kind: 're', src: 'zad. 3', title: 'Straus czy Strauss', text: 'Kompozytor znad Dunaju: poprawne są odpowiedzi <b>Straus</b> i <b>Strauss</b>, bez względu na wielkość liter. Odpowiedź ma zawierać tylko nazwisko. Spróbuj dwóch wersji: z <code>?</code> i z <code>|</code>.',
+    yes: ['Straus', 'Strauss', 'STRAUSS', 'strauss'], no: ['Strau', 'Strausss', 'Johann Strauss', 'Strauss!', 'Mozart'], sol: '/^strauss?$/i', alt: '/^(straus|strauss)$/i',
+    hint: R`<code>s?</code> znaczy „s albo nic”. Z alternatywą weź całość w nawias: <code>/^(straus|strauss)$/i</code>. Bez nawiasu <code>^</code> przykleja się tylko do lewej strony |, a <code>$</code> tylko do prawej.` },
+  { id: 'r-email', g: 're', kind: 're', src: 'zad. 4', title: 'Adres e-mail', text: 'Przed @ dowolny ciąg liter, cyfr i znaków <code>_ . -</code>. Po @ domena z liter, cyfr i <code>-</code>, której człony oddzielają kropki. Na końcu kropka i co najmniej dwie litery.',
+    yes: ['jan_kowalski@gmail.com', 'a.nowak@zse.krakow.pl', 'ola-x@moja-strona.online'], no: ['jan@@wp.pl', 'jan@wp', 'jan.wp.pl', 'jan@wp.p', 'jan kowalski@wp.pl', '@wp.pl'],
+    sol: R`/^[\w.-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i`,
+    hint: R`Część przed @: <code>[\w.-]+</code> (w [ ] kropka jest zwykłym znakiem). Domena: <code>[a-z0-9-]+</code>, potem dowolnie wiele członów <code>(\.[a-z0-9-]+)*</code>, a na końcu <code>\.[a-z]{2,}$</code>.` },
+  { id: 'r-data', g: 're', kind: 're', src: 'zad. 5', title: 'Data DD.MM.RRRR', text: 'Data w polskim formacie, np. <b>04.11.2026</b>: zawsze 2 cyfry dnia, 2 cyfry miesiąca i 4 cyfry roku, rozdzielone kropkami.',
+    yes: ['04.11.2026', '31.12.1999'], no: ['4.11.2026', '04-11-2026', '2026-11-04', '04.11.26', '04.11.2026r'], sol: R`/^\d{2}\.\d{2}\.\d{4}$/`,
+    hint: R`Kropkę zabezpiecz: <code>\.</code>. Sama <code>.</code> to dowolny znak, więc przepuściłaby „04-11-2026”.` },
+  { id: 'r-data2', g: 're', kind: 're', src: 'zad. 5, dla chętnych', title: 'Data z poprawnym dniem i miesiącem', text: 'Jak wyżej, ale dzień tylko <b>01–31</b>, a miesiąc <b>01–12</b>.',
+    yes: ['01.01.2026', '31.12.2026', '09.10.2025', '20.02.2024'], no: ['00.01.2026', '32.01.2026', '15.13.2026', '15.00.2026', '4.11.2026'], sol: R`/^(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])\.\d{4}$/`,
+    hint: R`Rozbij na przypadki z |: dzień to <code>0[1-9]</code> albo <code>[12]\d</code> albo <code>3[01]</code>. Miesiąc: <code>0[1-9]</code> albo <code>1[0-2]</code>. Każdą alternatywę weź w nawias.` },
+  { id: 'r-tel', g: 're', kind: 're', src: 'zad. 6', title: 'Numer telefonu', text: 'Poprawne: <code>123456789</code>, <code>123 456 789</code>, <code>123-456-789</code> oraz każdy z nich poprzedzony <code>+48</code> (ze spacją po nim albo bez).',
+    yes: ['123456789', '123 456 789', '123-456-789', '+48123456789', '+48 123456789', '+48 123 456 789', '+48 123-456-789'], no: ['12345678', '1234567890', '123 456 7890', '+49 123456789', '48 123456789', '+48  123456789', '12a456789'],
+    sol: R`/^(\+48 ?)?(\d{9}|\d{3} \d{3} \d{3}|\d{3}-\d{3}-\d{3})$/`,
+    hint: R`Plus zabezpiecz: <code>\+</code>. Prefiks jest opcjonalny: <code>(\+48 ?)?</code>. W formularzu: <code>pattern="(\+48 ?)?(\d{9}|\d{3} \d{3} \d{3}|\d{3}-\d{3}-\d{3})"</code>, bez ukośników i bez ^ $.` },
+  { id: 'r-hex', g: 're', kind: 're', src: 'zad. 9, dla chętnych', title: 'Kolor CSS #RGB / #RRGGBB', text: 'Kolor szesnastkowy: <code>#</code> i dokładnie 3 albo 6 cyfr szesnastkowych (0–9, a–f), dowolna wielkość liter.',
+    yes: ['#fff', '#1A2B3C', '#abc', '#000000'], no: ['fff', '#ffff', '#12345g', '#1234567', '#ff', '# fff'], sol: '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i',
+    hint: R`Znak szesnastkowy to <code>[0-9a-f]</code> z flagą i. <code>{3,6}</code> nie wystarczy, bo przepuściłoby 4 i 5 znaków. Użyj alternatywy.` },
+  { id: 'r-nazw', g: 're', kind: 're', src: 'przykład 2', title: 'Nazwisko (też dwuczłonowe)', text: 'Wielka litera, potem co najmniej jedna mała, także polskie. Dozwolony drugi człon po myślniku, zbudowany tak samo, np. Nowak-Kowalska.',
+    yes: ['Nowak', 'Łoś', 'Nowak-Kowalska', 'Żółć', 'Kowalska-Ślązak'], no: ['nowak', 'N', 'Nowak-', 'Nowak-kowalska', 'Now4k', 'NOWAK', 'Nowak Kowalska'], sol: `/${NAZW}/`,
+    hint: `Człon: <code>[A-Z${PL_UP}][a-z${PL_LO}]+</code>. Drugi człon w nawiasie z myślnikiem i <code>?</code> na końcu.` },
+  { id: 'r-imnaz', g: 're', kind: 're', src: 'przykład 3', title: 'Imię i nazwisko', text: 'Dwa wyrazy z co najmniej 2 liter każdy (także polskich), rozdzielone jednym lub kilkoma białymi znakami.',
+    yes: ['Jan Kowalski', 'Łucja Żak', 'Anna   Nowak'], no: ['Jan', 'J Kowalski', 'JanKowalski', 'Jan Kowalski2', 'Jan Maria Kowalski'], sol: R`/^\p{L}{2,}\s+\p{L}{2,}$/u`,
+    hint: R`<code>\p{L}</code> to dowolna litera, ale tylko z flagą <code>u</code>. Między wyrazami <code>\s+</code>.` },
+  { id: 'r-plik', g: 're', kind: 're', src: 'przykład 4', title: 'Nazwa pliku graficznego', text: 'Cały tekst ma być nazwą pliku gif, png, jpg, jpeg albo webp (dowolna wielkość liter). W nazwie nie ma białych znaków.',
+    yes: ['kot.gif', 'wakacje.JPG', 'foto.jpeg', 'logo.png', 'tlo.webp'], no: ['kot.gifx', '.gif', 'moje zdjęcie.png', 'dokument.pdf', 'gif'], sol: R`/^\S+\.(gif|png|jpe?g|webp)$/i`,
+    hint: R`Tu potrzebne jest też <code>^</code>, inaczej „moje zdjęcie.png” przejdzie, bo \S+ dopasuje samo „zdjęcie”. <code>jpe?g</code> to jpg albo jpeg.` },
+  // ---- regex: code tasks
+  { id: 'r-format', g: 're', kind: 'js', src: 'zad. 5', title: 'Rozpoznaj format daty', text: 'Napisz funkcję <code>formatDaty(tekst)</code>, która zwraca <code>"PL"</code> dla DD.MM.RRRR, <code>"ISO"</code> dla RRRR-MM-DD (tak zwraca <code>&lt;input type="date"&gt;</code>) albo <code>"nieznany format"</code>.',
+    start: fnStart('formatDaty(tekst)'), needs: [[/\.test\s*\(/, 'Użyj metody test().']],
+    tests: [{ e: 'formatDaty("04.11.2026")', x: 'PL' }, { e: 'formatDaty("2026-11-04")', x: 'ISO' }, { e: 'formatDaty("4.11.2026")', x: 'nieznany format' }, { e: 'formatDaty("2026/11/04")', x: 'nieznany format' }, { e: 'formatDaty("04-11-2026")', x: 'nieznany format' }],
+    sol: R`function formatDaty(tekst) {
+  if (/^\d{2}\.\d{2}\.\d{4}$/.test(tekst)) {
+    return "PL";
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(tekst)) {
+    return "ISO";
+  }
+  return "nieznany format";
+}`, hint: 'Dwa wzorce, dwa <code>if</code>. Na końcu <code>return "nieznany format"</code>.' },
+  { id: 'r-haslo', g: 're', kind: 'js', src: 'zad. 7', title: 'Siła hasła', text: 'Napisz <code>brakiHasla(haslo)</code>. Zwróć tablicę braków, w tej kolejności: <code>"co najmniej 8 znaków"</code>, <code>"wielka litera"</code>, <code>"mała litera"</code>, <code>"cyfra"</code>, <code>"znak specjalny"</code>. Silne hasło daje pustą tablicę. Znak specjalny to wszystko poza a–z, A–Z i 0–9.',
+    start: fnStart('brakiHasla(haslo)'), needs: [[/\.test\s*\(/, 'Sprawdzaj kolejne warunki osobnymi wzorcami i test().']],
+    tests: [{ e: 'brakiHasla("Abcdef1!")', x: [] }, { e: 'brakiHasla("abc")', x: ['co najmniej 8 znaków', 'wielka litera', 'cyfra', 'znak specjalny'] }, { e: 'brakiHasla("ABCDEFGH1!")', x: ['mała litera'] }, { e: 'brakiHasla("Abcdefgh1")', x: ['znak specjalny'] }, { e: 'brakiHasla("12345678")', x: ['wielka litera', 'mała litera', 'znak specjalny'] }],
+    sol: R`function brakiHasla(haslo) {
+  const braki = [];
+  if (haslo.length < 8) braki.push("co najmniej 8 znaków");
+  if (!/[A-Z]/.test(haslo)) braki.push("wielka litera");
+  if (!/[a-z]/.test(haslo)) braki.push("mała litera");
+  if (!/\d/.test(haslo)) braki.push("cyfra");
+  if (!/[^a-zA-Z0-9]/.test(haslo)) braki.push("znak specjalny");
+  return braki;
+}`, hint: R`Zacznij od <code>const braki = [];</code> i dla każdego warunku: <code>if (!/[A-Z]/.test(haslo)) braki.push("wielka litera");</code>` },
+  { id: 'r-popraw', g: 're', kind: 'js', src: 'zad. 8', title: 'Popraw tekst replace()', text: 'Napisz <code>popraw(tekst)</code>: zamień wielokrotne spacje na jedną, a każde „js” (dowolna wielkość liter) na „JavaScript”.',
+    start: fnStart('popraw(tekst)'), needs: [[/\.replace\s*\(/, 'Użyj metody replace().']],
+    tests: [{ e: 'popraw("Lubię   js,  bo JS  jest   fajny")', x: 'Lubię JavaScript, bo JavaScript jest fajny' }, { e: 'popraw("js")', x: 'JavaScript' }, { e: 'popraw("a    b")', x: 'a b' }, { e: 'popraw("Js i jS")', x: 'JavaScript i JavaScript' }],
+    sol: R`function popraw(tekst) {
+  return tekst.replace(/\s+/g, " ").replace(/js/gi, "JavaScript");
+}`, hint: R`Dwa razy replace, oba z flagą <code>g</code>: <code>/\s+/g</code> i <code>/js/gi</code>. Bez g zamienisz tylko pierwsze wystąpienie.` },
+
+  // ---- arrays
+  { id: 't-styl', g: 'tab', kind: 'js', src: 'zad. 1', title: 'push, shift, unshift, indexOf', text: 'Wykonaj polecenia a–d na tablicy <code>styl</code>. Na końcu w zmiennej <code>indeks</code> ma być indeks elementu <code>"14px"</code>.',
+    start: `const styl = ["red", "14px", "Arial"];
+// a) dodaj na koniec "bold"
+
+// b) usuń pierwszy element
+
+// c) dodaj na początek "left"
+
+// d) zapisz indeks elementu "14px"
+const indeks = -1;
+`,
+    needs: [[/\.push\s*\(/, 'W punkcie a) użyj push().'], [/\.shift\s*\(/, 'W punkcie b) użyj shift().'], [/\.unshift\s*\(/, 'W punkcie c) użyj unshift().'], [/\.indexOf\s*\(/, 'W punkcie d) użyj indexOf().']],
+    tests: [{ e: 'styl', x: ['left', '14px', 'Arial', 'bold'] }, { e: 'indeks', x: 1 }],
+    sol: `const styl = ["red", "14px", "Arial"];
+styl.push("bold");
+styl.shift();
+styl.unshift("left");
+const indeks = styl.indexOf("14px");
+console.log(styl.join(", "), indeks);`, hint: 'Po każdym kroku dopisz <code>console.log(styl)</code> i kliknij <b>Uruchom</b>, żeby zobaczyć stan tablicy.' },
+  { id: 't-galeria', g: 'tab', kind: 'js', src: 'zad. 2', title: 'Następny obrazek w kółko', text: 'Napisz <code>nastepnyObrazek(obrazki, aktualny)</code>: zwróć ścieżkę obrazka po <code>aktualny</code>, a po ostatnim znowu pierwszy. Na stronie użyjesz jej tak: <code>img.src = nastepnyObrazek(obrazki, img.getAttribute("src"))</code>.',
+    start: fnStart('nastepnyObrazek(obrazki, aktualny)', 'const obrazki = ["img/1.jpg", "img/2.jpg", "img/3.jpg", "img/4.jpg", "img/5.jpg"];\n\n'),
+    tests: [{ e: 'nastepnyObrazek(obrazki, "img/1.jpg")', x: 'img/2.jpg' }, { e: 'nastepnyObrazek(obrazki, "img/4.jpg")', x: 'img/5.jpg' }, { e: 'nastepnyObrazek(obrazki, "img/5.jpg")', x: 'img/1.jpg' }, { e: 'nastepnyObrazek(["a.png", "b.png"], "b.png")', x: 'a.png' }],
+    sol: `const obrazki = ["img/1.jpg", "img/2.jpg", "img/3.jpg", "img/4.jpg", "img/5.jpg"];
+
+function nastepnyObrazek(obrazki, aktualny) {
+  const i = obrazki.indexOf(aktualny);
+  return obrazki[(i + 1) % obrazki.length];
+}`, hint: 'Znajdź indeks przez <code>indexOf</code>. Reszta z dzielenia <code>(i + 1) % obrazki.length</code> po ostatnim daje 0. Można też: <code>if (i === obrazki.length - 1)</code>.' },
+  { id: 't-rozbij', g: 'tab', kind: 'js', src: 'zad. 3a', title: 'Rozbij datę „12 maj”', text: 'Napisz <code>rozbijDate(data)</code>, która dla <code>"12 maj"</code> zwróci <code>[12, "maj"]</code>: dzień jako <b>liczbę</b>, miesiąc jako tekst.',
+    start: fnStart('rozbijDate(data)'), needs: [[/\.split\s*\(/, 'Użyj metody split().']],
+    tests: [{ e: 'rozbijDate("12 maj")', x: [12, 'maj'] }, { e: 'rozbijDate("1 październik")', x: [1, 'październik'] }, { e: 'rozbijDate("31 grudzień")', x: [31, 'grudzień'] }],
+    sol: `function rozbijDate(data) {
+  const czesci = data.split(" ");
+  return [Number(czesci[0]), czesci[1]];
+}`, hint: '<code>data.split(" ")</code> daje <code>["12", "maj"]</code>. Pierwszy element zamień na liczbę: <code>Number()</code> albo <code>parseInt()</code>.' },
+  { id: 't-dni', g: 'tab', kind: 'js', src: 'zad. 3b', title: 'Ile dni dzieli dwie daty', text: 'Napisz <code>dniMiedzy(data1, data2)</code> dla dat typu <code>"12 maj"</code> z tego samego, nieprzestępnego roku. Bez obiektu Date: użyj tablic. Wynik zawsze dodatni.',
+    start: MIES + '\n' + fnStart('dniMiedzy(data1, data2)'), needs: [[/\.indexOf\s*\(/, 'Numer miesiąca znajdź metodą indexOf().']],
+    tests: [{ e: 'dniMiedzy("12 maj", "1 czerwiec")', x: 20 }, { e: 'dniMiedzy("1 styczeń", "31 grudzień")', x: 364 }, { e: 'dniMiedzy("1 marzec", "28 luty")', x: 1 }, { e: 'dniMiedzy("15 lipiec", "15 lipiec")', x: 0 }],
+    sol: MIES + `
+function dzienRoku(data) {
+  const czesci = data.split(" ");
+  const m = MIESIACE.indexOf(czesci[1]);
+  let suma = Number(czesci[0]);
+  for (let i = 0; i < m; i++) {
+    suma += DNI[i];
+  }
+  return suma;
+}
+
+function dniMiedzy(data1, data2) {
+  return Math.abs(dzienRoku(data2) - dzienRoku(data1));
+}`, hint: 'Zamień każdą datę na numer dnia w roku: dzień + suma dni wszystkich wcześniejszych miesięcy. Różnica dwóch numerów to wynik; <code>Math.abs()</code> usuwa minus.' },
+  { id: 't-zam', g: 'tab', kind: 'js', src: 'zad. 4b–c', title: 'Zamówienie z Map + regex', text: 'Napisz <code>kwota(nr)</code>. Numer to 3 cyfry i mała litera, np. 123a. Zwróć kwotę z mapy, <code>"zły format"</code> albo <code>"brak zamówienia"</code>.',
+    start: ZAM + '\n' + fnStart('kwota(nr)'), needs: [[/\.test\s*\(/, 'Format sprawdź wyrażeniem regularnym i test().'], [/\.has\s*\(/, 'Istnienie zamówienia sprawdź metodą has().']],
+    tests: [{ e: 'kwota("123a")', x: 250 }, { e: 'kwota("789c")', x: 1200 }, { e: 'kwota("999z")', x: 'brak zamówienia' }, { e: 'kwota("12a")', x: 'zły format' }, { e: 'kwota("123A")', x: 'zły format' }, { e: 'kwota("1234")', x: 'zły format' }, { e: 'kwota("123ab")', x: 'zły format' }],
+    sol: ZAM + R`
+function kwota(nr) {
+  if (!/^\d{3}[a-z]$/.test(nr)) {
+    return "zły format";
+  }
+  if (!zamowienia.has(nr)) {
+    return "brak zamówienia";
+  }
+  return zamowienia.get(nr);
+}`, hint: R`Wzorzec: <code>/^\d{3}[a-z]$/</code>. Kolejność: najpierw format, potem <code>has()</code>, na końcu <code>get()</code>.` },
+  { id: 't-suma', g: 'tab', kind: 'js', src: 'zad. 4d', title: 'Suma zamówień: for...of', text: 'Napisz <code>sumaZamowien(mapa)</code>, która zwróci łączną kwotę wszystkich zamówień. Użyj pętli <code>for...of</code>.',
+    start: ZAM + '\n' + fnStart('sumaZamowien(mapa)'), needs: [[/for\s*\(\s*(const|let|var)\b[^)]*\bof\b/, 'Użyj pętli for...of.']],
+    tests: [{ e: 'sumaZamowien(zamowienia)', x: 1549 }, { e: 'sumaZamowien(new Map())', x: 0 }, { e: 'sumaZamowien(new Map([["001a", 5], ["002b", 7]]))', x: 12 }],
+    sol: ZAM + `
+function sumaZamowien(mapa) {
+  let suma = 0;
+  for (const kwota of mapa.values()) {
+    suma += kwota;
+  }
+  return suma;
+}`, hint: '<code>for (const kwota of mapa.values())</code> albo <code>for (const [nr, kwota] of mapa)</code>. Pamiętaj o <code>let suma = 0</code> przed pętlą.' },
+  { id: 't-mies', g: 'tab', kind: 'js', src: 'zad. 5b', title: 'Dni w miesiącu (Map, rok przestępny)', text: 'Napisz <code>dniWMiesiacu(nazwa, rok)</code>. Ma działać bez względu na wielkość liter (Styczeń, STYCZEŃ) i dla nazw bez polskich znaków (pazdziernik). Rok przestępny: podzielny przez 4 i niepodzielny przez 100, albo podzielny przez 400.',
+    start: `const miesiace = new Map([
+  ["styczen", 31], ["luty", 28], ["marzec", 31], ["kwiecien", 30],
+  ["maj", 31], ["czerwiec", 30], ["lipiec", 31], ["sierpien", 31],
+  ["wrzesien", 30], ["pazdziernik", 31], ["listopad", 30], ["grudzien", 31]
+]);
+
+` + fnStart('dniWMiesiacu(nazwa, rok)'),
+    tests: [{ e: 'dniWMiesiacu("luty", 2024)', x: 29 }, { e: 'dniWMiesiacu("LUTY", 1900)', x: 28 }, { e: 'dniWMiesiacu("Luty", 2000)', x: 29 }, { e: 'dniWMiesiacu("luty", 2026)', x: 28 }, { e: 'dniWMiesiacu("październik", 2026)', x: 31 }, { e: 'dniWMiesiacu("pazdziernik", 2026)', x: 31 }, { e: 'dniWMiesiacu("STYCZEŃ", 2026)', x: 31 }, { e: 'dniWMiesiacu("Wrzesień", 2026)', x: 30 }],
+    sol: `const miesiace = new Map([
+  ["styczen", 31], ["luty", 28], ["marzec", 31], ["kwiecien", 30],
+  ["maj", 31], ["czerwiec", 30], ["lipiec", 31], ["sierpien", 31],
+  ["wrzesien", 30], ["pazdziernik", 31], ["listopad", 30], ["grudzien", 31]
+]);
+
+function bezOgonkow(tekst) {
+  return tekst.toLowerCase()
+    .replace(/ą/g, "a").replace(/ć/g, "c").replace(/ę/g, "e")
+    .replace(/ł/g, "l").replace(/ń/g, "n").replace(/ó/g, "o")
+    .replace(/ś/g, "s").replace(/ź/g, "z").replace(/ż/g, "z");
+}
+
+function czyPrzestepny(rok) {
+  return (rok % 4 === 0 && rok % 100 !== 0) || rok % 400 === 0;
+}
+
+function dniWMiesiacu(nazwa, rok) {
+  const klucz = bezOgonkow(nazwa);
+  if (klucz === "luty" && czyPrzestepny(rok)) {
+    return 29;
+  }
+  return miesiace.get(klucz);
+}`, hint: 'Klucze w mapie są bez ogonków i małymi literami. Sprowadź nazwę do tej postaci: <code>toLowerCase()</code> i kilka <code>replace(/ś/g, "s")</code>. Luty w roku przestępnym obsłuż osobnym <code>if</code>.' },
+  { id: 't-quiz', g: 'tab', kind: 'js', src: 'zad. 6', title: 'Quiz o księżycach: tablica 2D', text: 'Pytania i odpowiedzi są w tablicy dwuwymiarowej. Napisz <code>punkty(pytania, odpowiedzi)</code>, która w pętli policzy poprawne odpowiedzi. Uwaga: odpowiedzi mogą przyjść jako tekst z <code>prompt()</code>.',
+    start: PYT + '// odpowiedzi — np. [1, 2, 3] albo ["1", "2", "0"] z prompt()\n' + fnStart('punkty(pytania, odpowiedzi)'),
+    tests: [{ e: 'punkty(pytania, [1, 2, 0])', x: 3 }, { e: 'punkty(pytania, [1, 2, 3])', x: 2 }, { e: 'punkty(pytania, [0, 0, 1])', x: 0 }, { e: 'punkty(pytania, ["1", "2", "0"])', x: 3 }],
+    sol: PYT + `
+function punkty(pytania, odpowiedzi) {
+  let wynik = 0;
+  for (let i = 0; i < pytania.length; i++) {
+    if (Number(odpowiedzi[i]) === pytania[i][1]) {
+      wynik++;
+    }
+  }
+  return wynik;
+}`, hint: 'Poprawna odpowiedź na i-te pytanie to <code>pytania[i][1]</code>. Odpowiedź użytkownika zamień na liczbę przez <code>Number()</code> przed porównaniem <code>===</code>.' },
+  { id: 't-sort', g: 'tab', kind: 'js', title: 'Sortowanie liczb i polskich słów', text: 'Napisz dwie funkcje: <code>rosnaco(liczby)</code> sortuje liczby rosnąco, a <code>alfabetycznie(slowa)</code> sortuje słowa w polskiej kolejności. Obie zwracają tablicę.',
+    start: fnStart('rosnaco(liczby)') + '\n' + fnStart('alfabetycznie(slowa)'), needs: [[/localeCompare/, 'Do polskich słów użyj localeCompare.']],
+    tests: [{ e: 'rosnaco([10, 9, 100, 25])', x: [9, 10, 25, 100] }, { e: 'rosnaco([3, -1, 2])', x: [-1, 2, 3] }, { e: 'alfabetycznie(["Łódź", "Zakopane", "Kraków"])', x: ['Kraków', 'Łódź', 'Zakopane'] }, { e: 'alfabetycznie(["żaba", "Ala", "ćma", "ból"])', x: ['Ala', 'ból', 'ćma', 'żaba'] }],
+    sol: `function rosnaco(liczby) {
+  return liczby.sort((a, b) => a - b);
+}
+
+function alfabetycznie(slowa) {
+  return slowa.sort((a, b) => a.localeCompare(b, "pl"));
+}`, hint: '<code>sort()</code> bez funkcji da [10, 100, 25, 9]. Potrzebne <code>(a, b) => a - b</code> oraz <code>a.localeCompare(b, "pl")</code>.' },
+  { id: 't-usun', g: 'tab', kind: 'js', title: 'Usuń element: indexOf + splice', text: 'Napisz <code>usunElement(tab, el)</code>: usuń <b>pierwsze</b> wystąpienie <code>el</code> i zwróć tablicę. Gdy elementu nie ma, tablica zostaje bez zmian.',
+    start: fnStart('usunElement(tab, el)'), needs: [[/\.splice\s*\(/, 'Użyj splice().']],
+    tests: [{ e: 'usunElement(["a", "b", "c"], "b")', x: ['a', 'c'] }, { e: 'usunElement(["x", "y", "x"], "x")', x: ['y', 'x'] }, { e: 'usunElement(["a", "b"], "z")', x: ['a', 'b'] }],
+    sol: `function usunElement(tab, el) {
+  const i = tab.indexOf(el);
+  if (i !== -1) {
+    tab.splice(i, 1);
+  }
+  return tab;
+}`, hint: 'Pułapka: gdy <code>indexOf</code> zwróci -1, <code>splice(-1, 1)</code> usunie <b>ostatni</b> element. Sprawdź to ifem.' },
+  { id: 't-mapfil', g: 'tab', kind: 'js', title: 'map() i filter()', text: 'Napisz <code>brutto(ceny)</code>, która zwraca ceny pomnożone przez 1.23, oraz <code>drogie(ceny, prog)</code>, która zwraca tylko ceny większe od progu. Oryginał ma zostać bez zmian.',
+    start: fnStart('brutto(ceny)') + '\n' + fnStart('drogie(ceny, prog)'), needs: [[/\.map\s*\(/, 'W brutto użyj map().'], [/\.filter\s*\(/, 'W drogie użyj filter().']],
+    tests: [{ e: 'brutto([12, 50, 7, 30])', x: [14.76, 61.5, 8.61, 36.9] }, { e: 'drogie([12, 50, 7, 30], 20)', x: [50, 30] }, { e: 'drogie([1, 2], 5)', x: [] }, { e: '(() => { const c = [10, 30]; drogie(c, 20); brutto(c); return c; })()', d: 'oryginał po wywołaniach', x: [10, 30] }],
+    sol: `function brutto(ceny) {
+  return ceny.map(c => c * 1.23);
+}
+
+function drogie(ceny, prog) {
+  return ceny.filter(c => c > prog);
+}`, hint: '<code>ceny.map(c => c * 1.23)</code> i <code>ceny.filter(c => c > prog)</code>. Obie zwracają nową tablicę.' },
+
+  // ---- functions
+  { id: 'f-pole', g: 'fn', kind: 'js', title: 'Parametr domyślny', text: 'Napisz <code>pole(a, b)</code> zwracającą pole prostokąta. Gdy podasz tylko <code>a</code>, ma liczyć pole kwadratu.',
+    start: fnStart('pole(a, b)'), tests: [{ e: 'pole(3, 4)', x: 12 }, { e: 'pole(5)', x: 25 }, { e: 'pole(2.5, 2)', x: 5 }],
+    sol: `function pole(a, b = a) {
+  return a * b;
+}`, hint: 'Wartość domyślną wpisujesz w nawiasie: <code>function pole(a, b = a)</code>.' },
+  { id: 'f-parz', g: 'fn', kind: 'js', title: 'Czy parzysta', text: 'Napisz <code>czyParzysta(n)</code>, która zwraca <code>true</code> albo <code>false</code>. Ma działać także dla liczb ujemnych.',
+    start: fnStart('czyParzysta(n)'), tests: [{ e: 'czyParzysta(4)', x: true }, { e: 'czyParzysta(7)', x: false }, { e: 'czyParzysta(0)', x: true }, { e: 'czyParzysta(-3)', x: false }, { e: 'czyParzysta(-8)', x: true }],
+    sol: `function czyParzysta(n) {
+  return n % 2 === 0;
+}`, hint: 'Porównanie samo jest wartością true/false, więc wystarczy <code>return n % 2 === 0;</code>. Warunek <code>=== 1</code> zawiedzie dla -3, bo -3 % 2 to -1.' },
+  { id: 'f-przest', g: 'fn', kind: 'js', title: 'Rok przestępny', text: 'Napisz <code>czyPrzestepny(rok)</code>: podzielny przez 4 i niepodzielny przez 100, albo podzielny przez 400.',
+    start: fnStart('czyPrzestepny(rok)'), tests: [{ e: 'czyPrzestepny(2024)', x: true }, { e: 'czyPrzestepny(1900)', x: false }, { e: 'czyPrzestepny(2000)', x: true }, { e: 'czyPrzestepny(2026)', x: false }],
+    sol: `function czyPrzestepny(rok) {
+  return (rok % 4 === 0 && rok % 100 !== 0) || rok % 400 === 0;
+}`, hint: '„Podzielny przez 4” to <code>rok % 4 === 0</code>. Łącz warunki przez <code>&&</code> (i) oraz <code>||</code> (lub).' },
+  { id: 'f-silnia', g: 'fn', kind: 'js', title: 'Silnia', text: 'Napisz <code>silnia(n)</code>. 0! = 1, 5! = 5 · 4 · 3 · 2 · 1 = 120. Pętlą albo rekurencją.',
+    start: fnStart('silnia(n)'), tests: [{ e: 'silnia(0)', x: 1 }, { e: 'silnia(1)', x: 1 }, { e: 'silnia(5)', x: 120 }, { e: 'silnia(10)', x: 3628800 }],
+    sol: `function silnia(n) {
+  if (n <= 1) return 1;
+  return n * silnia(n - 1);
+}`, hint: 'Pętlą: <code>let wynik = 1;</code> i mnóż przez 2, 3, …, n. Rekurencją: warunek stopu <code>if (n &lt;= 1) return 1;</code>.' },
+  { id: 'f-strz', g: 'fn', kind: 'js', title: 'Funkcja strzałkowa', text: 'Zapisz jako funkcje strzałkowe w <code>const</code>: <code>kwadrat(x)</code> oraz <code>srednia(a, b)</code>.',
+    start: 'const kwadrat = \n\nconst srednia = \n', needs: [[/=>/, 'Użyj zapisu strzałkowego =>.']],
+    tests: [{ e: 'kwadrat(4)', x: 16 }, { e: 'kwadrat(-3)', x: 9 }, { e: 'srednia(4, 6)', x: 5 }, { e: 'srednia(1, 2)', x: 1.5 }],
+    sol: `const kwadrat = x => x * x;
+
+const srednia = (a, b) => (a + b) / 2;`, hint: 'Jeden parametr nie potrzebuje nawiasu: <code>x => x * x</code>. Dwa parametry: <code>(a, b) => …</code>. Pamiętaj o nawiasie przy <code>(a + b) / 2</code>.' },
+  { id: 'f-zlicz', g: 'fn', kind: 'js', title: 'Callback: zlicz elementy', text: 'Napisz <code>zlicz(tab, warunek)</code>. <code>warunek</code> to funkcja zwracająca true/false. Zwróć, dla ilu elementów warunek jest prawdziwy.',
+    start: fnStart('zlicz(tab, warunek)'),
+    tests: [{ e: 'zlicz([1, 2, 3, 4, 5], x => x % 2 === 0)', x: 2 }, { e: 'zlicz(["kot", "pies", "koń"], s => s.startsWith("k"))', x: 2 }, { e: 'zlicz([], x => true)', x: 0 }, { e: 'zlicz([5, 10, 15], x => x > 7)', x: 2 }],
+    sol: `function zlicz(tab, warunek) {
+  let ile = 0;
+  for (const el of tab) {
+    if (warunek(el)) {
+      ile++;
+    }
+  }
+  return ile;
+}`, hint: 'W pętli wywołuj przekazaną funkcję: <code>if (warunek(el)) ile++;</code>. Krócej: <code>return tab.filter(warunek).length;</code>.' },
+  { id: 'f-dodaj', g: 'fn', kind: 'js', title: 'Dodaj liczby z prompt()', text: 'Argumenty przychodzą jako tekst, jak z <code>prompt()</code>. Napisz <code>dodaj(a, b)</code>, która zwróci ich <b>sumę jako liczbę</b>. Ma działać też dla ułamków i zwykłych liczb.',
+    start: fnStart('dodaj(a, b)'), tests: [{ e: 'dodaj("2", "3")', x: 5 }, { e: 'dodaj("1.5", "2")', x: 3.5 }, { e: 'dodaj(2, 3)', x: 5 }, { e: 'dodaj("-4", "10")', x: 6 }],
+    sol: `function dodaj(a, b) {
+  return Number(a) + Number(b);
+}`, hint: '<code>"2" + "3"</code> to <code>"23"</code>. Najpierw <code>Number()</code> albo <code>parseFloat()</code> (parseInt obetnie 1.5).' },
+  { id: 'f-witaj', g: 'fn', kind: 'js', title: 'Powitanie', text: 'Napisz <code>powitanie(imie)</code>, która <b>zwraca</b> tekst <code>"Cześć, Ola!"</code>. Bez argumentu: <code>"Cześć, nieznajomy!"</code>.',
+    start: fnStart('powitanie(imie)'), tests: [{ e: 'powitanie("Ola")', x: 'Cześć, Ola!' }, { e: 'powitanie("Kuba")', x: 'Cześć, Kuba!' }, { e: 'powitanie()', x: 'Cześć, nieznajomy!' }],
+    sol: `function powitanie(imie = "nieznajomy") {
+  return "Cześć, " + imie + "!";
+}`, hint: 'Parametr domyślny: <code>imie = "nieznajomy"</code>. Uwaga na spację po przecinku i wykrzyknik.' },
+
+  // ---- Math
+  { id: 'm-losuj', g: 'math', kind: 'js', title: 'Losowa liczba z zakresu', text: 'Napisz <code>losuj(min, max)</code>, która zwraca losową liczbę całkowitą od <code>min</code> do <code>max</code> <b>włącznie</b>, każdą tak samo często.',
+    start: fnStart('losuj(min, max)'),
+    tests: [{ e: '(() => { const s = new Set(); for (let i = 0; i < 3000; i++) s.add(losuj(1, 6)); return [...s].sort((a, b) => a - b); })()', d: 'losuj(1, 6) × 3000 → jakie wypadły', x: [1, 2, 3, 4, 5, 6] },
+      { e: '(() => { const s = new Set(); for (let i = 0; i < 3000; i++) s.add(losuj(-2, 2)); return [...s].sort((a, b) => a - b); })()', d: 'losuj(-2, 2) × 3000 → jakie wypadły', x: [-2, -1, 0, 1, 2] },
+      { e: '(() => { const c = [0, 0, 0]; for (let i = 0; i < 9000; i++) c[losuj(1, 3) - 1]++; return c.every(n => n > 2500); })()', d: 'losuj(1, 3) × 9000 → każda ok. 3000 razy?', x: true },
+      { e: 'losuj(5, 5)', x: 5 }],
+    sol: `function losuj(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}`, hint: 'Wzór: <code>Math.floor(Math.random() * (max - min + 1)) + min</code>. Z <code>Math.round</code> skrajne liczby wypadają rzadziej, co wyłapie trzeci test.' },
+  { id: 'm-zaokr', g: 'math', kind: 'js', title: 'Zaokrąglij do miejsc po przecinku', text: 'Napisz <code>zaokraglij(x, miejsca)</code>, która zwraca <b>liczbę</b> zaokrągloną do podanej liczby miejsc po przecinku.',
+    start: fnStart('zaokraglij(x, miejsca)'), tests: [{ e: 'zaokraglij(3.14159, 2)', x: 3.14 }, { e: 'zaokraglij(2.5, 0)', x: 3 }, { e: 'zaokraglij(1234.5678, 1)', x: 1234.6 }, { e: 'zaokraglij(7, 2)', x: 7 }],
+    sol: `function zaokraglij(x, miejsca) {
+  const p = 10 ** miejsca;
+  return Math.round(x * p) / p;
+}`, hint: 'Przesuń przecinek: pomnóż przez 10<sup>miejsca</sup>, zaokrąglij, podziel. Albo <code>Number(x.toFixed(miejsca))</code>: samo toFixed zwraca napis.' },
+  { id: 'm-kolo', g: 'math', kind: 'js', title: 'Pole koła', text: 'Napisz <code>poleKola(r)</code>, która zwraca π·r² zaokrąglone do 2 miejsc po przecinku (jako liczbę).',
+    start: fnStart('poleKola(r)'), needs: [[/Math\.PI/, 'Użyj stałej Math.PI.']], tests: [{ e: 'poleKola(1)', x: 3.14 }, { e: 'poleKola(2)', x: 12.57 }, { e: 'poleKola(0.5)', x: 0.79 }, { e: 'poleKola(10)', x: 314.16 }],
+    sol: `function poleKola(r) {
+  return Math.round(Math.PI * r ** 2 * 100) / 100;
+}`, hint: '<code>Math.PI * r ** 2</code>, a potem zaokrąglanie do 2 miejsc: <code>Math.round(wynik * 100) / 100</code>.' },
+  { id: 'm-pit', g: 'math', kind: 'js', title: 'Przeciwprostokątna i odległość', text: 'Napisz <code>przeciwprostokatna(a, b)</code> oraz <code>odleglosc(x1, y1, x2, y2)</code> (odległość dwóch punktów na płaszczyźnie).',
+    start: fnStart('przeciwprostokatna(a, b)') + '\n' + fnStart('odleglosc(x1, y1, x2, y2)'), needs: [[/Math\.(sqrt|hypot)/, 'Użyj Math.sqrt() (albo Math.hypot()).']],
+    tests: [{ e: 'przeciwprostokatna(3, 4)', x: 5 }, { e: 'przeciwprostokatna(5, 12)', x: 13 }, { e: 'przeciwprostokatna(1, 1)', x: Math.SQRT2 }, { e: 'odleglosc(0, 0, 3, 4)', x: 5 }, { e: 'odleglosc(-1, -1, 2, 3)', x: 5 }, { e: 'odleglosc(2, 2, 2, 2)', x: 0 }],
+    sol: `function przeciwprostokatna(a, b) {
+  return Math.sqrt(a ** 2 + b ** 2);
+}
+
+function odleglosc(x1, y1, x2, y2) {
+  return Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+}`, hint: 'Pitagoras: <code>Math.sqrt(a ** 2 + b ** 2)</code>. Odległość to to samo dla a = x2 − x1, b = y2 − y1.' },
+  { id: 'm-rozp', g: 'math', kind: 'js', title: 'Rozpiętość tablicy', text: 'Napisz <code>rozpietosc(tab)</code>: różnica między największym a najmniejszym elementem. Użyj <code>Math.max</code> i <code>Math.min</code>.',
+    start: fnStart('rozpietosc(tab)'), needs: [[/Math\.max/, 'Użyj Math.max().'], [/Math\.min/, 'Użyj Math.min().']], tests: [{ e: 'rozpietosc([3, 9, 1, 7])', x: 8 }, { e: 'rozpietosc([5])', x: 0 }, { e: 'rozpietosc([-4, 4])', x: 8 }],
+    sol: `function rozpietosc(tab) {
+  return Math.max(...tab) - Math.min(...tab);
+}`, hint: '<code>Math.max(tab)</code> to NaN. Rozpakuj tablicę: <code>Math.max(...tab)</code>.' },
+  { id: 'm-elem', g: 'math', kind: 'js', title: 'Losowy element tablicy', text: 'Napisz <code>losowyElement(tab)</code>, która zwraca losowy element. Każdy element musi mieć szansę.',
+    start: fnStart('losowyElement(tab)'),
+    tests: [{ e: '(() => { const t = ["a", "b", "c", "d"], s = new Set(); for (let i = 0; i < 2000; i++) s.add(losowyElement(t)); return [...s].sort(); })()', d: 'losowyElement(["a","b","c","d"]) × 2000', x: ['a', 'b', 'c', 'd'] }, { e: 'losowyElement(["tylko"])', x: 'tylko' }],
+    sol: `function losowyElement(tab) {
+  return tab[Math.floor(Math.random() * tab.length)];
+}`, hint: 'Losowy indeks od 0 do length − 1: <code>Math.floor(Math.random() * tab.length)</code>.' },
+  { id: 'm-pierw', g: 'math', kind: 'js', title: 'Liczba pierwsza', text: 'Napisz <code>czyPierwsza(n)</code>. Liczba pierwsza ma dokładnie dwa dzielniki: 1 i siebie. Wystarczy sprawdzać dzielniki do <code>Math.sqrt(n)</code>.',
+    start: fnStart('czyPierwsza(n)'), tests: [{ e: 'czyPierwsza(2)', x: true }, { e: 'czyPierwsza(1)', x: false }, { e: 'czyPierwsza(0)', x: false }, { e: 'czyPierwsza(17)', x: true }, { e: 'czyPierwsza(21)', x: false }, { e: 'czyPierwsza(49)', x: false }, { e: 'czyPierwsza(97)', x: true }],
+    sol: `function czyPierwsza(n) {
+  if (n < 2) return false;
+  for (let d = 2; d <= Math.sqrt(n); d++) {
+    if (n % d === 0) return false;
+  }
+  return true;
+}`, hint: 'Liczby mniejsze od 2 odrzuć od razu. Potem pętla <code>d</code> od 2 do <code>Math.sqrt(n)</code> (włącznie, inaczej 49 = 7·7 przejdzie).' }
+];
+
+/* ---------- ZADANIA ---------- */
+const JS_KEYS = ['function', 'return', 'const', 'let', 'if', 'else', 'for', 'of', '=>', '===', '!==', '&&', '||', '( )', '{ }', '[ ]', '" "', ';', '.length', '.push(', '.indexOf(', '.split(', '.test(', '.replace(', 'Math.', 'Number(', 'console.log('];
+const taskLabel = t => t.title;
+function renderTaskList() {
+  $('#task-detail').hidden = true;
+  const L = $('#task-list'); L.hidden = false;
+  const done = TASKS.filter(t => store.s.solved[t.id]).length;
+  let h = `<header class="lt"><h1>Zadania</h1><p>Rozwiązania sprawdzają się automatycznie: wzorce na liście tekstów, funkcje na testach.</p></header>
+    <div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>Rozwiązane</b><span class="muted">${done} z ${TASKS.length}</span></div><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${TASKS.length}" aria-valuenow="${done}"><i style="width:${done / TASKS.length * 100}%"></i></div></div>
+    <div class="list"><button class="row" data-open="konsola"><span class="st" aria-hidden="true">›_</span><span class="t"><b>Konsola JS</b><span>dowolny kod + console.log()</span></span><span class="chev" aria-hidden="true">›</span></button></div>`;
+  for (const g in GROUPS) {
+    const list = TASKS.filter(t => t.g === g), dn = list.filter(t => store.s.solved[t.id]).length;
+    h += `<p class="list-h">${GROUPS[g]} · ${dn}/${list.length}</p><div class="list">` + list.map(t => {
+      const ok = !!store.s.solved[t.id];
+      return `<button class="row" data-open="${t.id}"><span class="st ${ok ? 'done' : ''}" aria-label="${ok ? 'rozwiązane' : 'nierozwiązane'}">${ok ? '✓' : ''}</span><span class="t"><b>${esc(taskLabel(t))}</b><span>${t.kind === 're' ? 'wzorzec' : 'kod'}${t.src ? ' · karta, ' + esc(t.src) : ''}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
+    }).join('') + '</div>';
+  }
+  h += '<div class="btn-row" style="margin-top:24px"><button class="btn gray" id="reset-progress">Wyzeruj postęp</button></div>';
+  L.innerHTML = h;
+}
+function insertAt(el, k) {
+  const s = el.selectionStart, en = el.selectionEnd, v = el.value;
+  const pair = { '( )': ['(', ')'], '{ }': ['{', '}'], '[ ]': ['[', ']'], '" "': ['"', '"'] }[k];
+  if (pair) { const sel = v.slice(s, en); el.setRangeText(pair[0] + sel + pair[1], s, en, 'end'); el.selectionStart = el.selectionEnd = s + 1 + sel.length; }
+  else {
+    const word = /^[a-z]+$/.test(k) || /^[=!&|]/.test(k);
+    const pre = word && s > 0 && !/[\s(]/.test(v[s - 1]) ? ' ' : '', post = word ? ' ' : '';
+    el.setRangeText(pre + k + post, s, en, 'end');
+  }
+  el.dispatchEvent(new Event('input')); el.focus();
+}
+function editorKeys(ta) {
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+    else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      const s = ta.selectionStart, line = ta.value.slice(ta.value.lastIndexOf('\n', s - 1) + 1, s);
+      let ind = line.match(/^\s*/)[0];
+      if (/[{([]\s*$/.test(line)) ind += '  ';
+      e.preventDefault(); ta.setRangeText('\n' + ind, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input'));
+    }
+  });
+}
+const stripComments = c => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');
+function testsHtml(t, res) {
+  return `<div class="tbl tests"><table><thead><tr><th></th><th>Wywołanie</th><th>Oczekiwane</th><th>Otrzymane</th></tr></thead><tbody>${res.map((r, i) => `<tr class="${r.ok ? 'ok' : 'bad'}"><td class="s" aria-label="${r.ok ? 'zaliczony' : 'niezaliczony'}">${r.ok ? '✓' : '✗'}</td><td class="m">${esc(t.tests[i].d || t.tests[i].e)}</td><td class="m">${esc(r.exp)}</td><td class="m">${esc(r.got)}${r.note ? `<br><span class="foot" style="font-family:var(--font)">${esc(r.note)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderTask(id) {
+  const sandbox = id === 'konsola';
+  const t = sandbox ? null : TASKS.find(x => x.id === id);
+  if (!sandbox && !t) return renderTaskList();
+  $('#task-list').hidden = true;
+  const D = $('#task-detail'); D.hidden = false;
+  const key = sandbox ? 'konsola' : t.id;
+  const idx = sandbox ? -1 : TASKS.indexOf(t), prev = TASKS[idx - 1], next = TASKS[idx + 1];
+  const isRe = t && t.kind === 're';
+  const head = `<button class="back" data-go="list">‹ Zadania</button>
+    <header class="lt" style="padding-top:8px">${sandbox ? '<h1>Konsola JS</h1><p>Pisz dowolny kod i wypisuj wyniki przez console.log(). Kod jest zapamiętywany.</p>' :
+      `<p class="eyebrow">${GROUPS[t.g]}${t.src ? ' · karta, ' + esc(t.src) : ''}</p><h1 style="font-size:1.75rem">${esc(t.title)}</h1>`}</header>
+    ${sandbox ? '' : `<div class="card"><p class="task-text" style="margin:0">${t.text}</p></div>`}`;
+  const foot = sandbox ? '' : `<details class="plain"><summary>Podpowiedź</summary><div class="body"><p style="margin:0">${t.hint}</p></div></details>
+    <details class="plain"><summary>Rozwiązanie</summary><div class="body">${isRe ? `<div class="stage-code">${esc(t.sol)}</div>${t.alt ? `<p class="foot">Albo: <code>${esc(t.alt)}</code></p>` : ''}` : codeBlock(t.sol, false)}<button class="btn sm tint" id="use-sol">Wstaw do edytora</button></div></details>
+    <div class="pager">${prev ? `<button class="btn sm gray" data-open="${prev.id}">‹ Poprzednie</button>` : '<span></span>'}${next ? `<button class="btn sm gray" data-open="${next.id}">Następne ›</button>` : ''}</div>`;
+  if (isRe) return renderReTask(t, D, head, foot);
+  D.innerHTML = head + `<div class="editor"><div class="kbar" aria-label="Wstaw fragment kodu">${JS_KEYS.map(k => `<button class="chip" data-ins="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+      <textarea class="js-in" id="code" aria-label="Kod JavaScript" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off"></textarea></div>
+    <div class="btn-row">${sandbox ? '<button class="btn" id="run">Uruchom</button>' : '<button class="btn tint" id="run">Uruchom</button><button class="btn" id="check">Sprawdź</button>'}</div>
+    <div class="btn-row"><button class="btn sm gray" id="clear">${sandbox ? 'Wyczyść' : 'Zacznij od nowa'}</button></div>
+    <div id="fb" aria-live="polite"></div><div id="out"></div>` + foot;
+  const ta = $('#code'), fb = $('#fb'), out = $('#out');
+  const fresh = sandbox ? '// Wpisz kod i dotknij Uruchom\nconst tab = [3, 1, 2];\nconsole.log(tab.sort());\n' : t.start;
+  ta.value = store.s.drafts[key] ?? fresh;
+  ta.addEventListener('input', () => { store.s.drafts[key] = ta.value; store.save(); });
+  editorKeys(ta);
+  const kb = D.querySelector('.kbar');
+  kb.addEventListener('mousedown', e => e.preventDefault());
+  kb.addEventListener('click', e => { const b = e.target.closest('[data-ins]'); if (b) insertAt(ta, b.dataset.ins); });
+  const consCard = r => `<p class="cap" style="font-size:.8125rem;font-weight:600;color:var(--label2);margin:0 0 6px">Konsola</p><div class="cons" style="margin:0 0 12px;background:var(--code)">${consHtml(r)}</div>`;
+  $('#run').addEventListener('click', async () => {
+    fb.innerHTML = '<div class="fb info">Uruchamiam…</div>';
+    const r = await runJs(ta.value);
+    fb.innerHTML = r.err ? `<div class="fb bad"><strong>Błąd</strong>${esc(plErr(r.err))}</div>` : '';
+    out.innerHTML = consCard(r);
+  });
+  const chk = $('#check');
+  chk && chk.addEventListener('click', async () => {
+    fb.innerHTML = '<div class="fb info">Sprawdzam…</div>';
+    const r = await runJs(ta.value, t.tests);
+    if (r.err) { fb.innerHTML = `<div class="fb bad"><strong>✗ Kod się nie uruchomił</strong>${esc(plErr(r.err))}</div>`; out.innerHTML = r.logs.length ? consCard(r) : ''; return; }
+    const pass = r.res.filter(x => x.ok).length, all = pass === r.res.length;
+    const code = stripComments(ta.value), miss = (t.needs || []).filter(([re]) => !re.test(code)).map(([, m]) => m);
+    if (all && !miss.length) {
+      store.s.solved[t.id] = 1; store.save();
+      fb.innerHTML = `<div class="fb ok"><strong>✓ Wszystkie testy zaliczone (${pass}/${r.res.length})</strong>${next ? 'Możesz przejść do następnego zadania.' : 'To było ostatnie zadanie.'}</div>`;
+    } else if (all) {
+      fb.innerHTML = `<div class="fb info"><strong>Prawie: wyniki są dobre</strong>${miss.map(esc).join(' ')}</div>`;
+    } else {
+      fb.innerHTML = `<div class="fb bad"><strong>✗ Zaliczone ${pass} z ${r.res.length}</strong>Porównaj kolumny „Oczekiwane” i „Otrzymane”.</div>`;
+    }
+    out.innerHTML = testsHtml(t, r.res) + (r.logs.length ? consCard(r) : '');
+  });
+  $('#clear').addEventListener('click', () => {
+    if (ta.value !== fresh && ta.value.trim() && !confirm('Usunąć Twój kod z edytora?')) return;
+    ta.value = fresh; ta.dispatchEvent(new Event('input')); fb.innerHTML = out.innerHTML = ''; ta.focus();
+  });
+  ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); (e.shiftKey && chk ? chk : $('#run')).click(); } });
+  const use = $('#use-sol');
+  use && use.addEventListener('click', () => { ta.value = t.sol; ta.dispatchEvent(new Event('input')); ta.scrollIntoView({ block: 'center' }); });
+}
+function renderReTask(t, D, head, foot) {
+  D.innerHTML = head + `<div class="editor"><div class="kbar" aria-label="Wstaw znak specjalny">${RX_KEYS.map(k => `<button class="chip" data-ins="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+      <div class="rx"><input id="re" placeholder="/wzorzec/flagi" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Wyrażenie regularne"></div></div>
+    <p class="foot" style="margin:-4px 16px 12px">Zapisz jak w kodzie: między ukośnikami, flagi na końcu, np. <code>/^\\d+$/i</code>. Wynik sprawdza się na bieżąco.</p>
+    <div id="fb" aria-live="polite"></div><div id="re-res"></div>
+    <div class="btn-row"><button class="btn sm gray" id="re-lab">Otwórz w testerze regex</button></div>` + foot;
+  const inp = $('#re'), fb = $('#fb'), res = $('#re-res');
+  inp.value = store.s.drafts[t.id] ?? '//';
+  const kb = D.querySelector('.kbar');
+  kb.addEventListener('mousedown', e => e.preventDefault());
+  kb.addEventListener('click', e => {
+    const b = e.target.closest('[data-ins]'); if (!b) return;
+    const k = b.dataset.ins, pair = { '[ ]': ['[', ']'], '[^ ]': ['[^', ']'], '( )': ['(', ')'], '{ }': ['{', '}'] }[k];
+    let s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
+    if (inp.value === '//' && s !== 1) s = en = 1;   // first insert goes between the slashes
+    if (pair) { const sel = inp.value.slice(s, en); inp.setRangeText(pair[0] + sel + pair[1], s, en, 'end'); inp.selectionStart = inp.selectionEnd = s + pair[0].length + sel.length; }
+    else inp.setRangeText(k, s, en, 'end');
+    inp.focus(); upd();
+  });
+  const samples = [...t.yes.map(s => [s, 1]), ...t.no.map(s => [s, 0])];
+  let wasOk = !!store.s.solved[t.id];
+  function upd() {
+    store.s.drafts[t.id] = inp.value; store.save();
+    const raw = inp.value.trim(), { src, flags, slashes } = parseLiteral(raw);
+    if (!src) { fb.innerHTML = ''; res.innerHTML = rows(null); return; }
+    const { re, error } = makeRe(src, flags);
+    if (error) { fb.innerHTML = `<div class="fb bad"><strong>Błąd we wzorcu</strong>${esc(error)}</div>`; res.innerHTML = rows(null); return; }
+    const results = samples.map(([s, w]) => { const sp = spans(re, s, false); return { s, w, ok: sp.length > 0, sp }; });
+    const good = results.filter(r => r.ok === !!r.w).length;
+    res.innerHTML = rows(results);
+    const notes = [];
+    if (!slashes) notes.push('Zapisz wzorzec między ukośnikami, jak w kodzie: /…/.');
+    if (/\\p\{/.test(src) && !flags.includes('u')) notes.push('\\p{L} działa tylko z flagą u.');
+    if (flags.includes('g')) notes.push('Flaga g z test() potrafi dawać na przemian true i false. Tu niepotrzebna.');
+    if (good === samples.length) {
+      if (!wasOk) { store.s.solved[t.id] = 1; store.save(); }
+      wasOk = true;
+      fb.innerHTML = `<div class="fb ok"><strong>✓ Wszystkie ${samples.length} teksty sprawdzone poprawnie</strong>${notes.length ? esc(notes.join(' ')) : 'Zadanie zaliczone.'}</div>`;
+    } else fb.innerHTML = `<div class="fb ${notes.length ? 'info' : 'info'}"><strong>${good} z ${samples.length} zgodnych</strong>${esc(notes.join(' ') || 'Czerwone wiersze sprawdzane są jeszcze źle.')}</div>`;
+  }
+  function rows(results) {
+    return '<div class="lines">' + samples.map(([s, w], i) => {
+      const r = results && results[i], good = r && r.ok === !!w;
+      return `<div class="ln ${r ? (good ? 'ok' : 'bad') : ''}"><span class="s ${r ? (r.ok ? 'yes' : 'no') : ''}" aria-label="${r ? (r.ok ? 'pasuje' : 'nie pasuje') : ''}">${r ? (r.ok ? '✓' : '✗') : '·'}</span><span class="v">${r ? markHtml(s, r.sp) : esc(s)}</span><span class="x">${w ? 'ma pasować' : 'nie ma pasować'}</span></div>`;
+    }).join('') + '</div>';
+  }
+  inp.addEventListener('input', upd);
+  upd();
+  $('#re-lab').addEventListener('click', () => { const { src, flags } = parseLiteral(inp.value); labPending = { p: src, f: flags, mode: 'lines', text: samples.map(x => x[0]).join('\n') }; location.hash = '#lab/regex'; });
+  $('#use-sol').addEventListener('click', () => { inp.value = t.sol; upd(); inp.scrollIntoView({ block: 'center' }); });
+}
+function initTasks() {
+  $('#v-zadania').addEventListener('click', e => {
+    const o = e.target.closest('[data-open]');
+    if (o) { location.hash = '#zadania/' + o.dataset.open; return; }
+    if (e.target.closest('[data-go="list"]')) { location.hash = '#zadania'; return; }
+    if (e.target.id === 'reset-progress' && confirm('Usunąć postęp zadań i zapisany kod? Tego nie da się cofnąć.')) {
+      store.s.solved = {}; store.s.drafts = {}; store.save(); renderTaskList();
+    }
+  });
+}
+
+/* ---------- QUIZ ---------- */
+const QUIZ = [
+  { t: 'r', q: 'Co wypisze ten kod?', code: 'console.log(/pl/.test("interia.pl"));', o: ['true', 'false', '8', '"pl"'], a: 0, why: 'test() odpowiada tylko true/false: czy wzorzec jest w tekście.' },
+  { t: 'r', q: 'Co zwróci "interia.pl".search(/pl/)?', o: ['8', 'true', '7', '-1'], a: 0, why: 'search() zwraca indeks pierwszego znaku dopasowania; liczymy od 0.' },
+  { t: 'r', q: 'Który wzorzec przepuści tylko tekst złożony z dokładnie 5 cyfr?', o: ['/^\\d{5}$/', '/\\d{5}/', '/^\\d+$/', '/[0-9]{5,}/'], a: 0, why: '^ i $ obejmują cały tekst, {5} to dokładnie pięć powtórzeń.' },
+  { t: 'r', q: 'Dlaczego /\\d\\d/ pasuje do tekstu „rok 2024”?', o: ['Brak ^ i $ — wystarczy fragment z dwiema cyframi', '\\d oznacza dowolny znak', 'Flaga g jest domyślnie włączona', 'Nie pasuje'], a: 0, why: 'Bez kotwic wzorzec może być w dowolnym miejscu tekstu.' },
+  { t: 'r', q: 'Co oznacza [^0-9]?', o: ['Jeden znak, który nie jest cyfrą', 'Tekst zaczynający się od cyfry', 'Dowolną liczbę cyfr', 'Cyfrę 0 albo 9'], a: 0, why: '^ na początku nawiasu [ ] to zaprzeczenie. Poza nawiasem ^ znaczy „początek tekstu”.' },
+  { t: 'r', q: 'Co zwróci "a-b-c".replace(/-/, "+")?', o: ['"a+b-c"', '"a+b+c"', '"abc"', '["a", "b", "c"]'], a: 0, why: 'Bez flagi g replace() zamienia tylko pierwsze wystąpienie.' },
+  { t: 'r', q: 'Co zwróci "12 sztuk po 349 zł".match(/\\d+/g)?', o: ['["12", "349"]', '[12, 349]', '361', '"12"'], a: 0, why: 'match() z g zwraca tablicę wszystkich dopasowań, a dopasowania to zawsze napisy.' },
+  { t: 'r', q: 'Czy /^[a-zA-Z]+$/ przepuści „Łódź”?', o: ['Nie — Ł, ó i ź nie są w zakresie a–z', 'Tak', 'Tylko z flagą i', 'Tylko z flagą g'], a: 0, why: 'Polskie litery trzeba dopisać ręcznie albo użyć \\p{L} z flagą u.' },
+  { t: 'r', q: 'Który wzorzec przyjmie i „Straus”, i „Strauss” (i nic więcej)?', o: ['/^strauss?$/i', '/^straus|strauss$/i', '/strauss*/i', '/^straus+$/'], a: 0, why: 's? to „s albo nic”. Przy | bez nawiasu ^ i $ dotyczą tylko jednej strony.' },
+  { t: 'r', q: 'Dlaczego w /\\.gif$/ kropka ma przed sobą \\?', o: ['Bo sama . oznacza dowolny znak', 'Bo kropka kończy wzorzec', 'Bo \\ włącza flagę i', 'To tylko styl, bez znaczenia'], a: 0, why: '\\ odbiera znakowi specjalne znaczenie. /.gif/ przepuściłoby np. „xgif”.' },
+  { t: 'r', q: 'Jak zapisać wzorzec w atrybucie pattern formularza HTML?', o: ['Bez ukośników i bez ^ $', 'Z ukośnikami i flagami', 'W cudzysłowie i z ^ $', 'Jako new RegExp()'], a: 0, why: 'Przeglądarka zawsze sprawdza całe pole, a atrybut przyjmuje sam wzorzec.' },
+  { t: 'r', q: 'Imię jest w zmiennej imie. Jak zrobić z niego wzorzec bez rozróżniania wielkości liter?', o: ['new RegExp(imie, "i")', '/imie/i', '"/" + imie + "/i"', 'RegExp.test(imie)'], a: 0, why: '/imie/i szukałoby słowa „imie”. Wzorzec z tekstu tworzy konstruktor RegExp.' },
+  { t: 'r', q: 'Do którego tekstu pasuje /go+d/?', o: ['good', 'gd', 'gaod', 'g+d'], a: 0, why: '+ oznacza „poprzedni znak 1 lub więcej razy”, więc god, good, goood…' },
+  { t: 'r', kind: 'order', q: 'Ułóż fragmenty wzorca e-mail we właściwej kolejności.', items: ['^', '[\\w.-]+', '@', '[a-z0-9-]+', '\\.[a-z]{2,}', '$'], why: 'Początek, nazwa, @, domena, kropka i końcówka, koniec tekstu.' },
+  { t: 't', q: 'Tablica to ["Pn", "Wt", "Sr"]. Co zostanie po shift() i pop()?', o: ['["Wt"]', '["Pn"]', '["Sr"]', '[]'], a: 0, why: 'shift() usuwa pierwszy (Pn), pop() ostatni (Sr).' },
+  { t: 't', q: 'Co zwróci [10, 9, 100, 25].sort()?', o: ['[10, 100, 25, 9]', '[9, 10, 25, 100]', '[100, 25, 10, 9]', 'Błąd'], a: 0, why: 'sort() bez funkcji porównuje jak napisy: "1…" przed "2…" przed "9".' },
+  { t: 't', q: 'Jak poprawnie odczytać liczbę elementów tablicy dni?', o: ['dni.length', 'dni.length()', 'dni.size', 'length(dni)'], a: 0, why: 'length to właściwość, bez nawiasów. size jest w Map.' },
+  { t: 't', q: 'Co wypisze console.log(dni[10]) dla tablicy z 3 elementami?', o: ['undefined', 'Błąd: brak indeksu', 'null', '""'], a: 0, why: 'Odczyt nieistniejącego indeksu nie jest błędem, daje undefined.' },
+  { t: 't', q: 'Co tworzy new Array(3)?', o: ['Tablicę z 3 pustymi miejscami', 'Tablicę [3]', 'Tablicę [0, 0, 0]', 'Błąd'], a: 0, why: 'Jedna liczba w new Array() to rozmiar, dlatego używamy zapisu [ ].' },
+  { t: 't', q: 'Która metoda zmienia oryginalną tablicę?', o: ['splice()', 'slice()', 'indexOf()', 'join()'], a: 0, why: 'splice usuwa/wstawia w miejscu, slice zwraca kopię fragmentu.' },
+  { t: 't', q: 'Co zwróci ["a", "b", "c", "d", "e"].slice(1, 3)?', o: ['["b", "c"]', '["b", "c", "d"]', '["a", "b", "c"]', '["d", "e"]'], a: 0, why: 'slice(od, do) bierze od indeksu 1 do 3, bez elementu o indeksie 3.' },
+  { t: 't', q: 'Co zwróci kolory.indexOf("pink"), jeśli "pink" nie ma w tablicy?', o: ['-1', 'undefined', 'false', '0'], a: 0, why: '-1 oznacza „nie znaleziono”. Na true/false odpowiada includes().' },
+  { t: 't', q: 'Jak sprawdzić liczbę par w kolekcji Map?', o: ['mapa.size', 'mapa.length', 'mapa.count()', 'mapa.keys'], a: 0, why: 'Map ma właściwość size.' },
+  { t: 't', q: 'Czy ten kod zadziała?', code: 'const tab = [1];\ntab.push(2);', o: ['Tak — const blokuje tylko przypisanie nowej tablicy', 'Nie — const nie pozwala zmieniać tablicy', 'Tylko z let', 'Tylko z var'], a: 0, why: 'Zawartość tablicy w const możesz zmieniać. Nie możesz zrobić tab = [5].' },
+  { t: 't', q: 'Co zwróci [12, 50, 7, 30].filter(c => c > 20)?', o: ['[50, 30]', '[true, false, …]', '2', '[12, 7]'], a: 0, why: 'filter() zostawia elementy, dla których funkcja zwraca true.' },
+  { t: 't', q: 'Dla tablicy [["Styczeń", 31], ["Luty", 28]] co zwróci tab[1][0]?', o: ['"Luty"', '28', '"Styczeń"', '31'], a: 0, why: 'Pierwszy indeks to wiersz (1 = Luty), drugi to kolumna (0 = nazwa).' },
+  { t: 't', q: 'Dlaczego nie używamy for...in do przechodzenia po tablicy?', o: ['Zwraca indeksy jako napisy i może złapać inne właściwości', 'Jest wolniejsze niż while', 'Nie działa w przeglądarkach', 'Pomija pierwszy element'], a: 0, why: 'Do wartości używaj for...of, do indeksów zwykłego for.' },
+  { t: 'f', q: 'Co zwraca funkcja bez instrukcji return?', o: ['undefined', 'null', '0', 'Ostatnio obliczoną wartość'], a: 0, why: 'Bez return wynik wywołania to undefined.' },
+  { t: 'f', q: 'Co wypisze ten kod?', code: 'function dodaj(a, b) {\n  return a + b;\n}\nconsole.log(dodaj(2));', o: ['NaN', '2', 'Błąd', 'undefined'], a: 0, why: 'b ma wartość undefined, a 2 + undefined to NaN.' },
+  { t: 'f', q: 'Co wypisze ten kod?', code: 'console.log(razy(2, 3));\nconst razy = (a, b) => a * b;', o: ['Błąd — razy jeszcze nie istnieje', '6', 'undefined', 'NaN'], a: 0, why: 'Przed zapisem można wywołać tylko deklarację function. Funkcji w const nie.' },
+  { t: 'f', q: 'Który zapis jest równoważny function (a, b) { return a * b; }?', o: ['(a, b) => a * b', 'a, b => a * b', '(a, b) => { a * b }', '=> (a, b) a * b'], a: 0, why: 'W wersji z { } trzeba napisać return. Dwa parametry muszą być w nawiasie.' },
+  { t: 'f', q: 'Zmienna jest utworzona przez let wewnątrz funkcji. Gdzie jest widoczna?', o: ['Tylko w tej funkcji (w jej bloku)', 'W całym programie', 'Tylko w kolejnych funkcjach', 'Nigdzie'], a: 0, why: 'To zmienna lokalna, nie istnieje poza funkcją.' },
+  { t: 'f', q: 'prompt() zwrócił "2" i "3". Ile wyniesie a + b?', o: ['"23"', '5', 'NaN', 'Błąd'], a: 0, why: 'prompt() zwraca tekst, a + skleja napisy. Zamień je przez Number().' },
+  { t: 'f', q: 'Co dzieje się z kodem zapisanym w funkcji po return?', o: ['Nie wykona się', 'Wykona się po zwróceniu wyniku', 'Wykona się przy następnym wywołaniu', 'Spowoduje błąd'], a: 0, why: 'return natychmiast kończy funkcję.' },
+  { t: 'f', q: 'Jaki wynik da powitanie() dla function powitanie(imie = "gość") { return imie; }?', o: ['"gość"', 'undefined', '""', 'Błąd: brak argumentu'], a: 0, why: 'Gdy argumentu brak, parametr dostaje wartość domyślną.' },
+  { t: 'f', q: 'Co jest błędem w kodzie przycisk.addEventListener("click", sprawdz());?', o: ['Nawiasy: sprawdz() wywołuje funkcję od razu', 'Brak średnika w środku', 'Zdarzenie nazywa się onclick', 'Nic, jest dobrze'], a: 0, why: 'Przekazujesz funkcję, więc piszesz samą nazwę: sprawdz.' },
+  { t: 'f', q: 'Czym jest callback?', o: ['Funkcją przekazaną jako argument, którą wywoła inna funkcja', 'Funkcją bez nazwy', 'Funkcją, która wywołuje samą siebie', 'Wartością zwracaną przez return'], a: 0, why: 'Np. (a, b) => a - b w sort() albo funkcja w addEventListener().' },
+  { t: 'm', q: 'Co zwróci Math.floor(-2.5)?', o: ['-3', '-2', '-2.5', '2'], a: 0, why: 'floor zaokrągla zawsze w dół, czyli w stronę minus nieskończoności.' },
+  { t: 'm', q: 'Co zwróci Math.round(-2.5)?', o: ['-2', '-3', '-2.5', '3'], a: 0, why: 'Połówki Math.round zaokrągla w górę (w stronę +∞): -2.5 → -2, a 2.5 → 3.' },
+  { t: 'm', q: 'Co zwróci Math.trunc(-4.7)?', o: ['-4', '-5', '-4.7', '4'], a: 0, why: 'trunc obcina część ułamkową, nic nie zaokrągla.' },
+  { t: 'm', q: 'Jak wylosować liczbę całkowitą od 1 do 6 (kostka)?', o: ['Math.floor(Math.random() * 6) + 1', 'Math.round(Math.random() * 6)', 'Math.random(1, 6)', 'Math.floor(Math.random() * 6)'], a: 0, why: 'random()*6 daje [0, 6), floor daje 0–5, +1 daje 1–6.' },
+  { t: 'm', q: 'Jakie wartości może zwrócić Math.random()?', o: ['Od 0 (włącznie) do 1 (bez 1)', 'Od 0 do 1 włącznie', 'Liczby całkowite 0 lub 1', 'Od 1 do 100'], a: 0, why: 'Przedział [0, 1): 0 może wypaść, 1 nigdy.' },
+  { t: 'm', q: 'Co zwróci (3.14159).toFixed(2)?', o: ['"3.14" (napis)', '3.14 (liczba)', '3.15', '3'], a: 0, why: 'toFixed zwraca tekst. Liczbę da Number(x.toFixed(2)) albo Math.round(x * 100) / 100.' },
+  { t: 'm', q: 'Co zwróci Math.max([3, 9, 1])?', o: ['NaN', '9', '[9]', '3'], a: 0, why: 'Math.max przyjmuje liczby, nie tablicę. Poprawnie: Math.max(...tab).' },
+  { t: 'm', q: 'Ile to 2 ** 10?', o: ['1024', '20', '100', '210'], a: 0, why: '** to potęga, to samo co Math.pow(2, 10).' },
+  { t: 'm', q: 'Co zwróci Math.sqrt(-1)?', o: ['NaN', '-1', 'i', 'Błąd'], a: 0, why: 'Pierwiastek z liczby ujemnej nie jest liczbą rzeczywistą.' },
+  { t: 'm', q: 'Co wypisze 0.1 + 0.2 === 0.3?', o: ['false', 'true', 'NaN', 'Błąd'], a: 0, why: 'Liczby zmiennoprzecinkowe są przybliżone: 0.1 + 0.2 to 0.30000000000000004.' },
+  { t: 'm', q: 'Dlaczego Math.round(Math.random() * 5) + 1 jest złym wzorem na kostkę?', o: ['1 i 6 wypadają o połowę rzadziej', '6 nigdy nie wypada', 'Może wypaść 0', 'Jest dobry'], a: 0, why: 'Skrajne liczby dostają tylko pół przedziału zaokrąglenia. Sprawdź w Labie.' },
+  { t: 'm', q: 'Co się stanie po new Math()?', o: ['Błąd: Math nie jest konstruktorem', 'Powstanie nowy obiekt Math', 'Zwróci 0', 'Zwróci Math.PI'], a: 0, why: 'Math to gotowy obiekt, używasz go bezpośrednio: Math.sqrt(9).' },
+  { t: 'm', kind: 'order', q: 'Ułóż wzór na losową liczbę całkowitą od min do max.', items: ['Math.floor(', 'Math.random()', '* (max - min + 1)', ')', '+ min'], why: 'Math.floor(Math.random() * (max - min + 1)) + min.' }
+];
+const TOPICS = { all: 'Wszystko', r: 'Regex', t: 'Tablice', f: 'Funkcje', m: 'Math' };
+const Q = { topic: 'all', list: [], i: 0, score: 0, wrong: [] };
+function quizHome() {
+  const best = store.s.quiz;
+  $('#quiz').innerHTML = `<div class="card"><h2 class="h3">Wybierz temat</h2>
+    <div class="seg" role="group" aria-label="Temat quizu" id="qz-seg">${Object.entries(TOPICS).map(([k, v]) => `<button data-t="${k}" aria-pressed="${k === Q.topic}">${v}</button>`).join('')}</div>
+    <p class="muted" id="qz-info"></p><button class="btn" id="qz-start" style="width:100%">Zacznij quiz</button></div>`;
+  const info = () => {
+    const n = QUIZ.filter(x => Q.topic === 'all' || x.t === Q.topic).length;
+    $('#qz-info').textContent = `${n} ${plural(n, 'pytanie', 'pytania', 'pytań')} w losowej kolejności.` + (best[Q.topic] != null ? ` Twój najlepszy wynik: ${best[Q.topic]}%.` : '');
+  };
+  info();
+  $('#qz-seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Q.topic = b.dataset.t; $$('#qz-seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); info(); });
+  $('#qz-start').addEventListener('click', () => quizStart(QUIZ.filter(x => Q.topic === 'all' || x.t === Q.topic)));
+}
+function quizStart(list) { Q.list = shuffle(list); Q.i = 0; Q.score = 0; Q.wrong = []; quizQuestion(); }
+function quizQuestion() {
+  const x = Q.list[Q.i], n = Q.list.length;
+  const head = `<div class="card"><div class="qmeta"><span>Pytanie ${Q.i + 1} z ${n} · ${TOPICS[x.t]}</span><span>${Q.score} ${plural(Q.score, 'punkt', 'punkty', 'punktów')}</span></div>
+    <div class="pbar"><i style="width:${Q.i / n * 100}%"></i></div><h2 class="qtext">${esc(x.q)}</h2>${x.code ? codeBlock(x.code, false) : ''}`;
+  const foot = '<div id="qfb" aria-live="polite"></div><button class="btn" id="qnext" hidden style="width:100%">Dalej</button></div>';
+  const done = ok => {
+    if (ok) Q.score++; else Q.wrong.push(x);
+    $('#qfb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><strong>${ok ? '✓ Dobrze!' : '✗ Nie tym razem'}</strong>${esc(x.why)}</div>`;
+    const nx = $('#qnext'); nx.hidden = false; nx.textContent = Q.i + 1 < n ? 'Dalej' : 'Zobacz wynik'; nx.focus();
+  };
+  if (x.kind === 'order') {
+    $('#quiz').innerHTML = head + '<div class="ans" id="ans"></div><div class="pool" id="pool"></div><div class="btn-row"><button class="btn tint" id="qcheck" disabled>Sprawdź kolejność</button><button class="btn gray" id="qundo">Cofnij</button></div>' + foot;
+    let pool = shuffle(x.items), ans = [];
+    const draw = () => {
+      $('#ans').innerHTML = ans.map((it, i) => `<button class="chip" data-a="${i}">${esc(it)}</button>`).join('');
+      $('#pool').innerHTML = pool.map((it, i) => `<button class="chip" data-p="${i}">${esc(it)}</button>`).join('');
+      $('#qcheck').disabled = pool.length > 0;
+    };
+    draw();
+    $('#pool').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; ans.push(pool.splice(+b.dataset.p, 1)[0]); draw(); });
+    $('#ans').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || $('#qcheck').dataset.done) return; pool.push(ans.splice(+b.dataset.a, 1)[0]); draw(); });
+    $('#qundo').addEventListener('click', () => { if (ans.length && !$('#qcheck').dataset.done) { pool.push(ans.pop()); draw(); } });
+    $('#qcheck').addEventListener('click', () => {
+      const btn = $('#qcheck'); btn.dataset.done = 1; btn.disabled = true; $('#qundo').disabled = true;
+      const ok = ans.every((it, i) => it === x.items[i]);
+      done(ok);
+      if (!ok) $('#qfb').insertAdjacentHTML('beforeend', `<div class="fb info"><strong>Poprawna kolejność</strong><code>${esc(x.items.join(' '))}</code></div>`);
+    });
+  } else {
+    const opts = shuffle(x.o.map((txt, i) => ({ txt, ok: i === x.a })));
+    $('#quiz').innerHTML = head + `<div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="mk" aria-hidden="true">${'ABCD'[i]}</span><span>${esc(o.txt)}</span></button>`).join('')}</div>` + foot;
+    $('.opts').addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+      const pick = opts[+b.dataset.i];
+      $$('.opt').forEach((el, i) => {
+        el.disabled = true;
+        if (opts[i].ok) { el.classList.add('right'); el.querySelector('.mk').textContent = '✓'; el.setAttribute('aria-label', 'Poprawna odpowiedź: ' + opts[i].txt); }
+        else if (el === b) { el.classList.add('wrong'); el.querySelector('.mk').textContent = '✗'; el.setAttribute('aria-label', 'Twoja odpowiedź, błędna: ' + opts[i].txt); }
+      });
+      done(pick.ok);
+    });
+  }
+  $('#qnext').addEventListener('click', () => { Q.i++; Q.i < n ? quizQuestion() : quizEnd(); window.scrollTo({ top: 0 }); });
+}
+function quizEnd() {
+  const n = Q.list.length, pct = Math.round(Q.score / n * 100);
+  if (store.s.quiz[Q.topic] == null || pct > store.s.quiz[Q.topic]) { store.s.quiz[Q.topic] = pct; store.save(); }
+  const msg = pct === 100 ? 'Komplet. Jesteś gotowy na sprawdzian.' : pct >= 75 ? 'Dobrze. Powtórz błędne pytania i będzie komplet.' : pct >= 50 ? 'Połowa za Tobą. Zajrzyj do Teorii przy tematach, które nie wyszły.' : 'Wróć do Teorii i Labu, a potem spróbuj jeszcze raz.';
+  $('#quiz').innerHTML = `<div class="card" style="text-align:center"><p class="eyebrow">Wynik · ${TOPICS[Q.topic]}</p><p class="big">${Q.score}/${n}</p><p class="muted">${pct}% · ${msg}</p></div>
+    ${Q.wrong.length ? `<p class="list-h">Do powtórki</p><div class="card">${Q.wrong.map(w => `<p><b>${esc(w.q)}</b>${w.code ? `<br><code>${esc(w.code.replace(/\n\s*/g, ' '))}</code>` : ''}<br><span class="muted">${esc(w.why)}</span></p>`).join('')}</div>` : ''}
+    <div class="btn-row">${Q.wrong.length ? `<button class="btn" id="qz-wrong">Powtórz błędne (${Q.wrong.length})</button>` : ''}<button class="btn tint" id="qz-again">Jeszcze raz</button></div>
+    <div class="btn-row"><button class="btn gray" id="qz-home">Zmień temat</button></div>`;
+  const wrong = Q.wrong.slice();
+  $('#qz-wrong') && $('#qz-wrong').addEventListener('click', () => quizStart(wrong));
+  $('#qz-again').addEventListener('click', () => quizStart(QUIZ.filter(x => Q.topic === 'all' || x.t === Q.topic)));
+  $('#qz-home').addEventListener('click', quizHome);
+}
+
+/* ---------- ŚCIĄGA ---------- */
+function initCheat() {
+  $('#cheat-meta').innerHTML = '<div class="tbl"><table><tbody>' + META.map(([t, d, ex]) => `<tr><td class="m"><b>${esc(t)}</b></td><td>${esc(d)}</td><td class="m">${esc(ex)}</td></tr>`).join('') + '</tbody></table></div>';
+  const P = PRESETS.filter(p => p.mode === 'lines');
+  $('#cheat-patterns').innerHTML = P.map((p, i) => `<button class="row" data-pat="${i}"><span class="t"><b>${esc(p.n)}</b><span>/${esc(p.p)}/${p.f}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('');
+  $('#cheat-patterns').addEventListener('click', e => { const b = e.target.closest('[data-pat]'); if (b) { labPending = P[+b.dataset.pat]; location.hash = '#lab/regex'; } });
+  $('#cheat-tasks').innerHTML = Object.keys(GROUPS).map(g => {
+    const list = TASKS.filter(t => t.g === g && t.src);
+    return list.length ? `<p class="list-h">${GROUPS[g]}</p><div class="list">` + list.map(t => `<button class="row" data-open="${t.id}"><span class="t"><b>${esc(t.title)}</b><span>karta, ${esc(t.src)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('') + '</div>' : '';
+  }).join('');
+  $('#cheat-tasks').addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) location.hash = '#zadania/' + o.dataset.open; });
+}
+
+/* ---------- router ---------- */
+const TABS = ['teoria', 'lab', 'zadania', 'quiz', 'sciaga'];
+let lastTab = null;
+function route() {
+  let [tab, sub] = location.hash.slice(1).split('/');
+  if (!TABS.includes(tab)) tab = 'teoria';
+  $$('.view').forEach(v => v.hidden = v.id !== 'v-' + tab);
+  $$('.tabbar button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (tab === 'zadania') sub ? renderTask(decodeURIComponent(sub)) : renderTaskList();
+  if (tab === 'lab') {
+    if (sub && ['regex', 'tab', 'math'].includes(sub)) LAB.set(sub);
+    if (labPending) { RX.load(labPending); labPending = null; }
+  }
+  if (tab === 'quiz' && !$('#quiz').innerHTML) quizHome();
+  if (tab !== lastTab || tab === 'zadania' || tab === 'lab') window.scrollTo({ top: 0 });
+  lastTab = tab;
+}
+$('.tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) location.hash = '#' + b.dataset.tab; });
+window.addEventListener('hashchange', route);
+initTheory(); initLab(); initTasks(); initCheat(); route();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
