@@ -129,9 +129,9 @@ input.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(
 :root[data-theme="dark"] .st.done{color:#000}
 :root[data-theme="light"]{color-scheme:light} :root[data-theme="dark"]{color-scheme:dark}
 
-/* Theme switch: top-right of the page, scrolls away with the content */
-body{position:relative}
-.theme-btn{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border:0;border-radius:50%;background:var(--surface);color:var(--accent);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* Theme switch: floats top-right, stays visible while scrolling (glass, like the tab bar) */
+.theme-btn{position:fixed;z-index:15;top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border:0;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:var(--accent);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow),inset 0 0 0 .5px var(--glass-edge)}
+@media (prefers-reduced-transparency: reduce){.theme-btn{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .theme-btn svg{width:22px;height:22px;fill:currentColor}
 .theme-btn:active{opacity:.6}
 .theme-btn .moon{display:none}
