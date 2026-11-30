@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JS powtórka">
 <title>JS: regex, tablice, funkcje, Math</title>
+<script>try { const t = localStorage.getItem('jspowt-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 :root{
   --bg:#F2F2F7; --surface:#FFFFFF; --fill:rgba(118,118,128,.12); --code:#F2F2F7; --seg-sel:#FFFFFF;
@@ -125,6 +126,17 @@ input.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(
 .st{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--sep);display:grid;place-items:center;font-size:.75rem;font-weight:700;color:var(--label2)}
 .st.done{background:var(--ok);border-color:var(--ok);color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .st.done{color:#000}}
+:root[data-theme="dark"] .st.done{color:#000}
+:root[data-theme="light"]{color-scheme:light} :root[data-theme="dark"]{color-scheme:dark}
+
+/* Theme switch: top-right of the page, scrolls away with the content */
+body{position:relative}
+.theme-btn{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border:0;border-radius:50%;background:var(--surface);color:var(--accent);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.theme-btn svg{width:22px;height:22px;fill:currentColor}
+.theme-btn:active{opacity:.6}
+.theme-btn .moon{display:none}
+:root[data-theme="light"] .theme-btn .sun{display:none} :root[data-theme="light"] .theme-btn .moon{display:block}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .theme-btn .sun{display:none} :root:not([data-theme="dark"]) .theme-btn .moon{display:block}}
 .pbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--accent-fill);border-radius:3px;transition:width .3s}
 
@@ -273,6 +285,8 @@ textarea.js-in{display:block;width:100%;min-height:220px;border:0;resize:vertica
 </style>
 </head>
 <body>
+
+<button class="theme-btn" id="theme-btn" type="button"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5a1 1 0 0 1 1 1V4a1 1 0 1 1-2 0V2.5a1 1 0 0 1 1-1zm0 17.5a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zM1.5 12a1 1 0 0 1 1-1H4a1 1 0 1 1 0 2H2.5a1 1 0 0 1-1-1zM19 12a1 1 0 0 1 1-1h1.5a1 1 0 1 1 0 2H20a1 1 0 0 1-1-1zM4.6 4.6a1 1 0 0 1 1.4 0l1.1 1.1a1 1 0 0 1-1.4 1.4L4.6 6a1 1 0 0 1 0-1.4zm12.3 12.3a1 1 0 0 1 1.4 0l1.1 1.1a1 1 0 0 1-1.4 1.4l-1.1-1.1a1 1 0 0 1 0-1.4zM4.6 19.4a1 1 0 0 1 0-1.4l1.1-1.1a1 1 0 1 1 1.4 1.4L6 19.4a1 1 0 0 1-1.4 0zM16.9 7.1a1 1 0 0 1 0-1.4L18 4.6A1 1 0 0 1 19.4 6l-1.1 1.1a1 1 0 0 1-1.4 0z"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a.8.8 0 0 0-1-1A10 10 0 1 0 21.5 15.6a.8.8 0 0 0-1-1z"/></svg></button>
 
 <nav class="tabbar" aria-label="Sekcje">
   <div class="brand"><b>JS · powtórka</b><span>regex, tablice, funkcje, Math</span></div>
@@ -2140,7 +2154,26 @@ function route() {
 }
 $('.tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) location.hash = '#' + b.dataset.tab; });
 window.addEventListener('hashchange', route);
-initTheory(); initLab(); initTasks(); initCheat(); route();
+/* ---------- theme switch ---------- */
+function initTheme() {
+  const btn = $('#theme-btn'), root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
+  const sync = () => {
+    const dark = isDark();
+    btn.setAttribute('aria-label', dark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw');
+    btn.title = btn.getAttribute('aria-label');
+    $$('meta[name="theme-color"]').forEach(m => m.content = dark ? '#000000' : '#F2F2F7');
+  };
+  btn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('jspowt-theme', next); } catch (e) {}
+    sync();
+  });
+  mq.addEventListener('change', sync);
+  sync();
+}
+initTheme(); initTheory(); initLab(); initTasks(); initCheat(); route();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
